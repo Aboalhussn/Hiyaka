@@ -8,7 +8,7 @@ const PKD = '#C0507F'
 const GR = '#6FB27D'
 const GRD = '#3E8A50'
 const YL = '#F2C94C'
-const HK = '#8C86A0' // السنارة
+const HK = '#8C86A0' // الإبرة
 const HKD = '#5B5470'
 const INK = '#2A2140'
 const SOFT = '#F4F0FC'
@@ -46,7 +46,7 @@ const StitchRow = ({ y = 180, n = 8, x0 = 40, gap = 30, hl = -1, kind = 'sc' as 
   </g>
 )
 
-// ───────── الرسم المتحرك: الحلقات على السنارة ─────────
+// ───────── الرسم المتحرك: الحلقات على الإبرة ─────────
 type Act = 'insert' | 'yo' | 'pullup' | 'through' | 'done'
 interface Frame { n: number; act: Act; k?: number; say: string }
 
@@ -54,70 +54,70 @@ export const ANIMS: Record<string, { title: string; frames: Frame[] }> = {
   ch: {
     title: 'السلسلة',
     frames: [
-      { n: 1, act: 'yo', say: 'لفّي الخيط على السنارة' },
+      { n: 1, act: 'yo', say: 'لفّي الخيط على الإبرة' },
       { n: 1, act: 'through', k: 1, say: 'اسحبي من الحلقة' },
-      { n: 1, act: 'done', say: 'سلسلة وحدة ✓' },
+      { n: 1, act: 'done', say: 'سلسلة واحدة ✓' },
     ],
   },
   slst: {
     title: 'الغرزة المنزلقة',
     frames: [
-      { n: 1, act: 'insert', say: 'دخّلي بالغرزة' },
+      { n: 1, act: 'insert', say: 'أدخلي في الغرزة' },
       { n: 1, act: 'yo', say: 'لفّي الخيط' },
-      { n: 1, act: 'through', k: 1, say: 'اسحبي من الغرزة والحلقة سوا' },
+      { n: 1, act: 'through', k: 1, say: 'اسحبي من الغرزة والحلقة معاً' },
       { n: 1, act: 'done', say: 'منزلقة ✓' },
     ],
   },
   sc: {
     title: 'الحشو',
     frames: [
-      { n: 1, act: 'insert', say: 'دخّلي بالغرزة' },
+      { n: 1, act: 'insert', say: 'أدخلي في الغرزة' },
       { n: 1, act: 'yo', say: 'لفّي الخيط' },
       { n: 2, act: 'pullup', say: 'اسحبي — حلقتين' },
-      { n: 2, act: 'yo', say: 'لفّي مرة ثانية' },
+      { n: 2, act: 'yo', say: 'لفّي مرة أخرى' },
       { n: 2, act: 'through', k: 2, say: 'اسحبي من الحلقتين' },
-      { n: 1, act: 'done', say: 'حشوة ✓' },
+      { n: 1, act: 'done', say: 'غرزة حشو ✓' },
     ],
   },
   hdc: {
-    title: 'نصف عامود',
+    title: 'نصف عمود',
     frames: [
-      { n: 1, act: 'yo', say: 'لفّة على السنارة' },
-      { n: 2, act: 'insert', say: 'دخّلي بالغرزة (حلقتين)' },
+      { n: 1, act: 'yo', say: 'لفّة على الإبرة' },
+      { n: 2, act: 'insert', say: 'أدخلي في الغرزة (حلقتان)' },
       { n: 3, act: 'pullup', say: 'لفّي واسحبي — 3 حلقات' },
       { n: 3, act: 'yo', say: 'لفّي' },
-      { n: 3, act: 'through', k: 3, say: 'اسحبي من الـ3 سوا' },
-      { n: 1, act: 'done', say: 'نصف عامود ✓' },
+      { n: 3, act: 'through', k: 3, say: 'اسحبي من الثلاث معاً' },
+      { n: 1, act: 'done', say: 'نصف عمود ✓' },
     ],
   },
   dc: {
-    title: 'عامود بلفة',
+    title: 'عمود بلفة',
     frames: [
-      { n: 1, act: 'yo', say: 'لفّة وحدة على السنارة' },
-      { n: 2, act: 'insert', say: 'دخّلي بالغرزة (حلقتين)' },
+      { n: 1, act: 'yo', say: 'لفّة واحدة على الإبرة' },
+      { n: 2, act: 'insert', say: 'أدخلي في الغرزة (حلقتان)' },
       { n: 3, act: 'pullup', say: 'لفّي واسحبي — 3 حلقات' },
       { n: 3, act: 'through', k: 2, say: 'لفّي واسحبي من حلقتين' },
       { n: 2, act: 'through', k: 2, say: 'لفّي واسحبي من آخر حلقتين' },
-      { n: 1, act: 'done', say: 'عامود بلفة ✓' },
+      { n: 1, act: 'done', say: 'عمود بلفة ✓' },
     ],
   },
   tr: {
-    title: 'عامود بلفتين',
+    title: 'عمود بلفتين',
     frames: [
-      { n: 1, act: 'yo', k: 2, say: 'لفّتين على السنارة' },
-      { n: 3, act: 'insert', say: 'دخّلي بالغرزة (3 حلقات)' },
+      { n: 1, act: 'yo', k: 2, say: 'لفّتان على الإبرة' },
+      { n: 3, act: 'insert', say: 'أدخلي في الغرزة (3 حلقات)' },
       { n: 4, act: 'pullup', say: 'لفّي واسحبي — 4 حلقات' },
       { n: 4, act: 'through', k: 2, say: 'اسحبي من حلقتين (1)' },
       { n: 3, act: 'through', k: 2, say: 'اسحبي من حلقتين (2)' },
       { n: 2, act: 'through', k: 2, say: 'اسحبي من حلقتين (3)' },
-      { n: 1, act: 'done', say: 'عامود بلفتين ✓' },
+      { n: 1, act: 'done', say: 'عمود بلفتين ✓' },
     ],
   },
 }
 
 function HookFrame({ f, kind }: { f: Frame; kind: string }) {
   const hookY = 80
-  // الحلقات تبدي من رأس السنارة (يسار)
+  // الحلقات تبدي من رأس الإبرة (يسار)
   const loopX = (i: number) => 70 + i * 28
   const stitchH = kind === 'tr' ? 60 : kind === 'dc' ? 48 : kind === 'hdc' ? 36 : 24
   return (
@@ -147,7 +147,7 @@ function HookFrame({ f, kind }: { f: Frame; kind: string }) {
         </marker>
       </defs>
       <text x={300} y={150} textAnchor="end" fontSize={15} fill={INK} fontFamily="Readex Pro">
-        {`على السنارة: ${f.n}`}
+        {`على الإبرة: ${f.n}`}
       </text>
     </Svg>
   )
@@ -300,12 +300,12 @@ const ART: Record<string, () => ReactNode> = {
     </Svg>
   ),
   hold: () => (
-    <Svg label="مسكة السنارة مثل القلم">
+    <Svg label="مسكة الإبرة مثل القلم">
       <Bg />
       <Hook x={50} y={110} len={240} angle={-12} />
       <ellipse cx={210} cy={92} rx={46} ry={30} fill="#F3D2BF" stroke="#C99A82" strokeWidth={2} />
       <ellipse cx={170} cy={104} rx={22} ry={11} fill="#F3D2BF" stroke="#C99A82" strokeWidth={2} />
-      <T x={160} y={190} s={16}>مثل ما تمسكين القلم ✎</T>
+      <T x={160} y={190} s={16}>كما تمسكين القلم ✎</T>
     </Svg>
   ),
   'hold-yarn': () => (
@@ -336,7 +336,7 @@ const ART: Record<string, () => ReactNode> = {
     </Svg>
   ),
   slipknot: () => (
-    <Svg label="العقدة الأولى على السنارة">
+    <Svg label="العقدة الأولى على الإبرة">
       <Bg />
       <Hook x={40} y={90} len={250} />
       <Loop cx={80} cy={90} />
@@ -361,7 +361,7 @@ const ART: Record<string, () => ReactNode> = {
           <T x={66 + i * 40} y={155} s={18} c={YD} w={700}>{String(6 - i)}</T>
         </g>
       ))}
-      <T x={160} y={195} s={15}>كل V = غرزة وحدة</T>
+      <T x={160} y={195} s={15}>كل V = غرزة واحدة</T>
     </Svg>
   ),
   slst: () => (
@@ -383,25 +383,25 @@ const ART: Record<string, () => ReactNode> = {
     </Svg>
   ),
   hdc: () => (
-    <Svg label="صف نصف عامود">
+    <Svg label="صف نصف عمود">
       <Bg />
       <StitchRow y={170} n={9} x0={30} gap={30} kind="hdc" />
       <StitchRow y={135} n={9} x0={30} gap={30} kind="hdc" />
       <Sym k="hdc" x={270} y={55} s={1.4} />
-      <T x={240} y={62} s={15} a="end">نصف عامود</T>
+      <T x={240} y={62} s={15} a="end">نصف عمود</T>
     </Svg>
   ),
   dc: () => (
-    <Svg label="صف عامود بلفة">
+    <Svg label="صف عمود بلفة">
       <Bg />
       <StitchRow y={190} n={9} x0={30} gap={30} kind="dc" />
       <StitchRow y={145} n={9} x0={30} gap={30} kind="dc" />
       <Sym k="dc" x={270} y={50} s={1.3} />
-      <T x={240} y={58} s={15} a="end">عامود بلفة</T>
+      <T x={240} y={58} s={15} a="end">عمود بلفة</T>
     </Svg>
   ),
   tr: () => (
-    <Svg label="عامود بلفتين">
+    <Svg label="عمود بلفتين">
       <Bg />
       {Array.from({ length: 8 }).map((_, i) => (
         <path key={i} d={`M${40 + i * 26} 190 L${40 + i * 26} 110 M${32 + i * 26} 110 L${48 + i * 26} 110 M${34 + i * 26} 150 L${46 + i * 26} 144 M${34 + i * 26} 166 L${46 + i * 26} 160`} stroke={Y} strokeWidth={5} strokeLinecap="round" />
@@ -417,7 +417,7 @@ const ART: Record<string, () => ReactNode> = {
       <path d="M250 70 A40 40 0 1 1 180 80" fill="none" stroke={PKD} strokeWidth={4} markerEnd="url(#a2)" />
       <defs><marker id="a2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill={PKD} /></marker></defs>
       <T x={110} y={60} s={15}>اقلبي مثل صفحة الكتاب</T>
-      <T x={160} y={205} s={13} c={YD}>حشو 1 · نصف عامود 2 · عامود 3 · بلفتين 4</T>
+      <T x={160} y={205} s={13} c={YD}>حشو 1 · نصف عمود 2 · عمود 3 · بلفتين 4</T>
     </Svg>
   ),
   'loops-v': () => (
@@ -428,7 +428,7 @@ const ART: Record<string, () => ReactNode> = {
       <T x={160} y={58} s={14} c={YD}>الخيط البعيد (الخلفي)</T>
       <T x={160} y={155} s={14} c={YD}>الخيط القريب (الأمامي)</T>
       <Hook x={110} y={100} len={180} />
-      <T x={160} y={200} s={15}>دخّلي تحت الخيطين سوا</T>
+      <T x={160} y={200} s={15}>أدخلي تحت الخيطين معاً</T>
     </Svg>
   ),
   inc: () => (
@@ -437,7 +437,7 @@ const ART: Record<string, () => ReactNode> = {
       <StitchRow y={180} n={4} x0={70} gap={50} />
       <path d="M95 160 L80 110 M95 160 L110 110" stroke={PK} strokeWidth={7} strokeLinecap="round" />
       <Sym k="inc" x={240} y={120} s={2} c={PKD} />
-      <T x={160} y={50} s={16}>غرزتين بنفس المكان</T>
+      <T x={160} y={50} s={16}>غرزتان في المكان نفسه</T>
     </Svg>
   ),
   dec: () => (
@@ -446,7 +446,7 @@ const ART: Record<string, () => ReactNode> = {
       <StitchRow y={180} n={4} x0={70} gap={50} />
       <path d="M80 160 L105 110 M130 160 L105 110" stroke={PK} strokeWidth={7} strokeLinecap="round" />
       <Sym k="dec" x={240} y={120} s={2} c={PKD} />
-      <T x={160} y={50} s={16}>غرزتين يصيرن وحدة</T>
+      <T x={160} y={50} s={16}>غرزتان تصبحان واحدة</T>
     </Svg>
   ),
   magicring: () => (
@@ -456,7 +456,7 @@ const ART: Record<string, () => ReactNode> = {
       <path d="M140 160 Q140 200 100 205" fill="none" stroke={Y} strokeWidth={7} strokeLinecap="round" />
       <path d="M160 157 Q220 190 300 180" fill="none" stroke={YD} strokeWidth={7} strokeLinecap="round" />
       <Sym k="mr" x={265} y={70} s={1.5} c={PKD} />
-      <T x={95} y={212} s={13} c={YD}>اسحبي هنا</T>
+      <T x={95} y={212} s={13} c={YD}>اسحبي من هنا</T>
     </Svg>
   ),
   rounds: () => (
@@ -506,7 +506,7 @@ const ART: Record<string, () => ReactNode> = {
       <g transform="translate(120 120) rotate(-20)">
         <rect x={0} y={-4} width={120} height={8} rx={4} fill={HK} />
       </g>
-      <T x={160} y={200} s={15}>اتركي طرف 15 سم</T>
+      <T x={160} y={200} s={15}>اتركي طرفاً 15 سم</T>
     </Svg>
   ),
   colorchange: () => (
@@ -531,7 +531,7 @@ const ART: Record<string, () => ReactNode> = {
   abbr: () => (
     <Svg label="الاختصارات">
       <Bg />
-      {[['ch', 'سلسلة'], ['sc', 'حشو'], ['hdc', 'نصف عامود'], ['dc', 'عامود بلفة'], ['tr', 'بلفتين']].map(([a, b], i) => (
+      {[['ch', 'سلسلة'], ['sc', 'حشو'], ['hdc', 'نصف عمود'], ['dc', 'عمود بلفة'], ['tr', 'بلفتين']].map(([a, b], i) => (
         <g key={a}>
           <rect x={40} y={20 + i * 38} width={240} height={30} rx={10} fill="#fff" stroke={Y} strokeWidth={2} />
           <text x={56} y={41 + i * 38} fontSize={16} fontFamily="monospace" fill={YD} fontWeight={700}>{a}</text>
@@ -567,7 +567,7 @@ const ART: Record<string, () => ReactNode> = {
           <Sym k="inc" x={9} y={0} s={0.6} c={PKD} />
         </g>
       ))}
-      <T x={160} y={195} s={15}>نفس المجموعة 6 مرات</T>
+      <T x={160} y={195} s={15}>المجموعة نفسها 6 مرات</T>
     </Svg>
   ),
   count: () => (
@@ -578,7 +578,7 @@ const ART: Record<string, () => ReactNode> = {
       </text>
       <circle cx={160} cy={140} r={40} fill="#fff" stroke={PK} strokeWidth={4} />
       <T x={160} y={150} s={30} c={PKD} w={700}>18</T>
-      <T x={160} y={205} s={14}>عدد الغرز بآخر الدورة</T>
+      <T x={160} y={205} s={14}>عدد الغرز في آخر الدورة</T>
     </Svg>
   ),
   'rows-chart': () => (
@@ -612,9 +612,9 @@ const ART: Record<string, () => ReactNode> = {
     <Svg label="رمز السلسلة والمنزلقة"><Bg /><Sym k="ch" x={100} y={100} s={2.4} c={YD} /><Sym k="slst" x={220} y={100} s={2.2} c={PKD} /><T x={100} y={170} s={16}>سلسلة</T><T x={220} y={170} s={16}>منزلقة</T></Svg>
   ),
   'sym-sc': () => (<Svg label="رمز الحشو"><Bg /><Sym k="sc" x={160} y={100} s={3} c={YD} /><T x={160} y={180} s={16}>حشو = X</T></Svg>),
-  'sym-hdc': () => (<Svg label="رمز نصف عامود"><Bg /><Sym k="hdc" x={160} y={100} s={3} c={YD} /><T x={160} y={190} s={16}>نصف عامود = T</T></Svg>),
+  'sym-hdc': () => (<Svg label="رمز نصف عمود"><Bg /><Sym k="hdc" x={160} y={100} s={3} c={YD} /><T x={160} y={190} s={16}>نصف عمود = T</T></Svg>),
   'sym-dc': () => (
-    <Svg label="رمز العامود"><Bg /><Sym k="dc" x={110} y={100} s={2.6} c={YD} /><Sym k="tr" x={215} y={100} s={2.3} c={PKD} /><T x={110} y={195} s={15}>بلفة</T><T x={215} y={195} s={15}>بلفتين</T></Svg>
+    <Svg label="رمز العمود"><Bg /><Sym k="dc" x={110} y={100} s={2.6} c={YD} /><Sym k="tr" x={215} y={100} s={2.3} c={PKD} /><T x={110} y={195} s={15}>بلفة</T><T x={215} y={195} s={15}>بلفتين</T></Svg>
   ),
   'sym-incdec': () => (
     <Svg label="رمز الزيادة والتنقيص"><Bg /><Sym k="inc" x={110} y={100} s={2.6} c={YD} /><Sym k="dec" x={215} y={100} s={2.6} c={PKD} /><T x={110} y={180} s={15}>زيادة</T><T x={215} y={180} s={15}>تنقيص</T></Svg>
@@ -622,7 +622,7 @@ const ART: Record<string, () => ReactNode> = {
   'sym-extra': () => (
     <Svg label="رموز إضافية">
       <Bg />
-      {[['cl', 'عنقود'], ['picot', 'بيكو'], ['puff', 'بوف'], ['pop', 'بوبكورن'], ['fpdc', 'عامود أمامي'], ['bpdc', 'عامود خلفي'], ['blo', 'حلقة خلفية'], ['flo', 'حلقة أمامية']].map(([k, n], i) => {
+      {[['cl', 'عنقود'], ['picot', 'بيكو'], ['puff', 'بوف'], ['pop', 'فشار'], ['fpdc', 'عمود أمامي'], ['bpdc', 'عمود خلفي'], ['blo', 'حلقة خلفية'], ['flo', 'حلقة أمامية']].map(([k, n], i) => {
         const x = 50 + (i % 4) * 73
         const y = 65 + Math.floor(i / 4) * 95
         return (

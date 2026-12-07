@@ -27,23 +27,6 @@ jobs:
       - name: Android SDK licences
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Cache voice clips
-        uses: actions/cache@v4
-        with:
-          path: public/audio
-          key: voice-${{ hashFiles('src/data/lessons.ts', 'src/data/stitches.ts', 'scripts/gen_audio.py') }}
-          restore-keys: voice-
-
-      - name: Generate natural voice clips
-        run: |
-          pip install edge-tts==7.*
-          node scripts/speech-list.ts
-          python scripts/gen_audio.py
-
       - name: Install & build web
         run: |
           npm ci

@@ -145,7 +145,7 @@ function GrannyChart() {
   const cx = 160, cy = 150
   const els: ReactNode[] = [<circle key="mr" cx={cx} cy={cy} r={12} fill="none" stroke={INK} strokeWidth={2} strokeDasharray="4 3" />]
   const P = (ang: number, r: number) => [cx + Math.cos((ang * Math.PI) / 180) * r, cy + Math.sin((ang * Math.PI) / 180) * r]
-  // الدورة 1: 4 مجاميع × 3 عامود على الجوانب، وسلسلتين بالزوايا
+  // الدورة 1: 4 مجاميع × 3 عمود على الجوانب، وسلسلتين بالزوايا
   for (let g = 0; g < 4; g++) {
     const side = g * 90 - 90
     ;[-20, 0, 20].forEach((o, j) => {
@@ -157,7 +157,7 @@ function GrannyChart() {
     els.push(<Ch key={`ac${g}a`} x={x1} y={y1} c={C1} s={0.6} rot={diag + 90} />)
     els.push(<Ch key={`ac${g}b`} x={x2} y={y2} c={C1} s={0.6} rot={diag + 90} />)
   }
-  // الدورة 2: بكل زاوية (3 عامود، سلسلتين، 3 عامود) — كلها طالعة من فتحة الزاوية
+  // الدورة 2: بكل زاوية (3 عمود، سلسلتين، 3 عمود) — كلها طالعة من فتحة الزاوية
   for (let g = 0; g < 4; g++) {
     const diag = g * 90 - 45
     const [rx, ry] = P(diag, 52)
@@ -219,7 +219,7 @@ function ShellChart() {
   })
   // قوس التكرار
   els.push(<path key="rep" d={`M${x0 + 3.5 * dx} ${yBase + 14} v6 H${x0 + 9.5 * dx} v-6`} fill="none" stroke={C2} strokeWidth={2} />)
-  // سلاسل القلبة: 3 سلاسل (تنحسب عامود) يسار الصف 2 و4، وسلسلة يمين الصف 3
+  // سلاسل القلبة: 3 سلاسل (تنحسب عمود) يسار الصف 2 و4، وسلسلة يمين الصف 3
   ;[[y2, C2], [y4 + 10, C4]].forEach(([yy, c], i) => [0, 1, 2].forEach((t) => els.push(<Ch key={`tc${i}${t}`} x={x0 - 15} y={(yy as number) - 2 - t * 10} rot={90} c={c as string} s={0.6} />)))
   els.push(<Ch key="tc3" x={x0 + 12 * dx + 15} y={y3 + 4} rot={90} c={C3} s={0.6} />)
   els.push(<text key="rept" x={x0 + 6 * dx} y={yBase + 34} fontSize={11} textAnchor="middle" fill={C2} fontFamily="Readex Pro">يتكرر</text>)
@@ -230,7 +230,7 @@ function RoseChart() {
   const els: ReactNode[] = []
   const x0 = 30, dx = 13, n = 21, y = 230
   for (let i = 0; i < n; i++) els.push(<Ch key={'b' + i} x={x0 + i * dx} y={y} s={0.6} />)
-  // الصف 1: V (عامود، سلسلة، عامود) بكل 3 سلاسل
+  // الصف 1: V (عمود، سلسلة، عمود) بكل 3 سلاسل
   const vs = [3, 6, 9, 12, 15, 18]
   vs.forEach((p, k) => {
     const x = x0 + p * dx
@@ -238,7 +238,7 @@ function RoseChart() {
     els.push(<RS key={'v2' + k} k="dc" x={x + 6} y={y - 24} rot={14} s={0.5} c={C1} />)
     els.push(<Ch key={'vc' + k} x={x} y={y - 40} s={0.5} c={C1} />)
   })
-  // الصف 2: 5 عامود بكل فتحة
+  // الصف 2: 5 عمود بكل فتحة
   vs.forEach((p, k) => {
     const x = x0 + p * dx
     ;[-50, -25, 0, 25, 50].forEach((a, j) => {
@@ -285,18 +285,18 @@ function DoilyChart() {
   }
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * 360 - 90
-    // الدورة 3: عامودين + سلسلتين
+    // الدورة 3: عمودين + سلسلتين
     ;[-5, 5].forEach((o, j) => {
       const r = ((a + o) * Math.PI) / 180
       els.push(<RS key={`c${i}${j}`} k="dc" x={cx + Math.cos(r) * 74} y={cy + Math.sin(r) * 74} rot={a + o + 90} s={0.34} c={C3} />)
     })
     ;[11, 19].forEach((o, j) => { const r = ((a + o) * Math.PI) / 180; els.push(<Ch key={`cc${i}${j}`} x={cx + Math.cos(r) * 80} y={cy + Math.sin(r) * 80} rot={a + o + 90} s={0.45} c={C3} />) })
-    // الدورة 4: (عامود، سلسلتين، عامود) فوق فتحة السلسلتين + سلسلة بين
+    // الدورة 4: (عمود، سلسلتين، عمود) فوق فتحة السلسلتين + سلسلة بين
     const m = a + 15
     ;[-6, 6].forEach((o, j) => { const r = ((m + o) * Math.PI) / 180; els.push(<RS key={`d${i}${j}`} k="dc" x={cx + Math.cos(r) * 100} y={cy + Math.sin(r) * 100} rot={m + o + 90} s={0.32} c={C2} />) })
     { const r = (m * Math.PI) / 180; els.push(<Ch key={`dc${i}`} x={cx + Math.cos(r) * 110} y={cy + Math.sin(r) * 110} rot={m + 90} s={0.45} c={C2} />) }
     { const r = ((a + 30) * Math.PI) / 180; els.push(<Ch key={`dd${i}`} x={cx + Math.cos(r) * 104} y={cy + Math.sin(r) * 104} rot={a + 30 + 90} s={0.45} c={C2} />) }
-    // الدورة 5: مروحة 5 عامود بكل فتحة سلسلتين + حشوة بالسلسلة
+    // الدورة 5: مروحة 5 عمود بكل فتحة سلسلتين + حشوة بالسلسلة
     ;[-10, -5, 0, 5, 10].forEach((o, j) => { const r = ((m + o) * Math.PI) / 180; els.push(<RS key={`e${i}${j}`} k="dc" x={cx + Math.cos(r) * 128} y={cy + Math.sin(r) * 128} rot={m + o + 90} s={0.3} c={C4} />) })
     { const r = ((a + 30) * Math.PI) / 180; els.push(<RS key={`es${i}`} k="sc" x={cx + Math.cos(r) * 120} y={cy + Math.sin(r) * 120} rot={a + 30 + 90} s={0.35} c={C4} />) }
   }
@@ -312,7 +312,7 @@ function RepeatChart() {
   els.push(<path key="br" d={`M${x0 - 12} 140 v-10 H${x0 + dx + 12} v10`} fill="none" stroke={C2} strokeWidth={2.5} />)
   els.push(<text key="st" x={x0 + dx / 2} y={118} fontSize={22} textAnchor="middle" fill={C2} fontWeight={700}>* *</text>)
   for (let k = 1; k < 4; k++) els.push(<path key={'b' + k} d={`M${x0 + k * 2 * dx - 12} 140 v-10 H${x0 + k * 2 * dx + dx + 12} v10`} fill="none" stroke="#d9cff2" strokeWidth={2} />)
-  els.push(<text key="t" x={160} y={60} fontSize={15} textAnchor="middle" fill={INK} fontFamily="Readex Pro">المجموعة اللي بين النجمتين تتكرّر</text>)
+  els.push(<text key="t" x={160} y={60} fontSize={15} textAnchor="middle" fill={INK} fontFamily="Readex Pro">المجموعة التي بين النجمتين تتكرّر</text>)
   return <Paper h={240}>{els}</Paper>
 }
 
@@ -335,7 +335,7 @@ export const CHARTS: Record<string, { el: () => ReactNode; legend: string[] }> =
 }
 
 const LEGEND_NAME: Record<string, string> = {
-  hdcinc: 'زيادة نصف عامود', ch: 'سلسلة', slst: 'منزلقة', sc: 'حشو', hdc: 'نصف عامود', dc: 'عامود بلفة', tr: 'بلفتين', inc: 'زيادة', dec: 'تنقيص', mr: 'حلقة سحرية',
+  hdcinc: 'زيادة نصف عمود', ch: 'سلسلة', slst: 'منزلقة', sc: 'حشو', hdc: 'نصف عمود', dc: 'عمود بلفة', tr: 'بلفتين', inc: 'زيادة', dec: 'تنقيص', mr: 'حلقة سحرية',
 }
 
 export function ChartView({ k }: { k: string }) {

@@ -94,7 +94,7 @@ function ZoomViewer({ children, onClose }: { children: ReactNode; onClose: () =>
         <button className="btn primary" onClick={onClose}>رجوع</button>
         <button className="round-btn" aria-label="كبّري" onClick={() => setS(Math.min(5, s + 0.5))}><Icon d={I.plus} /></button>
       </div>
-      <p className="zoom-hint">قرّبي بصابعين، أو اضغطي مرتين</p>
+      <p className="zoom-hint">كبّري بإصبعين، أو اضغطي مرتين</p>
     </div>
   )
 }
@@ -116,7 +116,7 @@ function SpeakBtn({ k, text, onNoVoice, auto = false, big = false }: { k: string
   return (
     <button className={'speak ' + (on ? 'on ' : '') + (big ? 'big' : '')} onClick={() => (on ? stop() : start())}>
       <span className={'eq ' + (on ? 'go' : '')}><i /><i /><i /></span>
-      {on ? 'وقّفي الصوت' : 'اسمعي الشرح'}
+      {on ? 'أوقفي الصوت' : 'اسمعي الشرح'}
     </button>
   )
 }
@@ -136,7 +136,7 @@ function LessonView({ lesson, startStep, done, onDone, onClose, onStep, toast, o
   const last = i === lesson.steps.length - 1
   useEffect(() => { onStep(i); setPicked(null); setShowText(false); stop() }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { stop() }, [])
-  const noVoice = () => toast('الصوت العربي مو منزّل بالتلفون. نزّليه من الإعدادات.')
+  const noVoice = () => toast('الصوت العربي غير مثبّت في الهاتف. ثبّتيه من الإعدادات.')
   useBack(!zoom, onClose)
 
   if (finished) {
@@ -144,11 +144,11 @@ function LessonView({ lesson, startStep, done, onDone, onClose, onStep, toast, o
       <div className="screen lesson">
         <div className="done-screen">
           <div className="done-badge"><Icon d={I.check} size={56} /></div>
-          <h2>عاشت إيدج! 💜</h2>
-          <p>خلّصتي درس «{lesson.title}»</p>
+          <h2>أحسنتِ! 💜</h2>
+          <p>أنهيتِ درس «{lesson.title}»</p>
           {lesson.video && <VideoCard v={lesson.video} />}
           {lesson.counter && <button className="btn soft big" onClick={onCounter}>افتحي العداد لهذا المشروع</button>}
-          <button className="btn primary big" onClick={onClose}>رجوع للمخطط</button>
+          <button className="btn primary big" onClick={onClose}>العودة إلى المخطط</button>
         </div>
       </div>
     )
@@ -196,7 +196,7 @@ function LessonView({ lesson, startStep, done, onDone, onClose, onStep, toast, o
             })}
             {picked !== null && (
               <p className={'quiz-why ' + (picked === step.quiz.answer ? 'ok' : 'no')}>
-                {picked === step.quiz.answer ? 'صح! ' : 'مو مشكلة، الجواب الصح: '}{step.quiz.why}
+                {picked === step.quiz.answer ? 'صحيح! ' : 'لا بأس، الجواب الصحيح: '}{step.quiz.why}
               </p>
             )}
           </div>
@@ -204,24 +204,24 @@ function LessonView({ lesson, startStep, done, onDone, onClose, onStep, toast, o
         {step.tip && <div className="tip"><b>نصيحة:</b> {step.tip}</div>}
         {step.pattern && (
           <div className="written">
-            <button className="link-btn" onClick={() => setShowText(!showText)}>{showText ? 'اخفي الباترون المكتوب' : 'اظهري الباترون المكتوب (إنكليزي)'}</button>
+            <button className="link-btn" onClick={() => setShowText(!showText)}>{showText ? 'إخفاء الباترون المكتوب' : 'إظهار الباترون المكتوب (بالإنجليزية)'}</button>
             {showText && <pre className="pattern" dir="ltr">{step.pattern}</pre>}
           </div>
         )}
         {i === 0 && lesson.video && <VideoCard v={lesson.video} />}
         <label className="auto-voice">
           <input type="checkbox" checked={autoVoice} onChange={(e) => setAutoVoice(e.target.checked)} />
-          <span className="switch" /> اقري الشرح تلقائياً بكل خطوة
+          <span className="switch" /> قراءة الشرح تلقائياً في كل خطوة
         </label>
       </div>
 
       <footer className="lesson-nav">
         <button className="btn soft" disabled={i === 0} onClick={() => setI(i - 1)}>السابق</button>
         {last ? (
-          <button className="btn primary grow" onClick={() => { stop(); onDone(); setFinished(true) }}>{done ? 'خلصت ✓' : 'خلّصت الدرس 🎉'}</button>
+          <button className="btn primary grow" onClick={() => { stop(); onDone(); setFinished(true) }}>{done ? 'تم ✓' : 'أنهيت الدرس 🎉'}</button>
         ) : (
           <button className="btn primary grow" disabled={!!step.quiz && picked === null} onClick={() => setI(i + 1)}>
-            {step.quiz && picked === null ? 'جاوبي أول' : 'التالي'}
+            {step.quiz && picked === null ? 'أجيبي أولاً' : 'التالي'}
           </button>
         )}
       </footer>
@@ -260,8 +260,8 @@ function Plan({ done, last, open, bigText, setBigText }: {
         <div className="hero-progress">
           <div className="ring" style={{ ['--p' as string]: pct }}><span>{pct}%</span></div>
           <div>
-            <b>خلّصتي {done.length} من {total} درس</b>
-            <span>{pct === 0 ? 'يلا نبدي من أول درس 🧶' : pct === 100 ? 'خلصتي كلشي! صرتي محترفة 💜' : 'كمّلي، ماشية زين!'}</span>
+            <b>أنهيتِ {done.length} من {total} درس</b>
+            <span>{pct === 0 ? 'هيا نبدأ من الدرس الأول 🧶' : pct === 100 ? 'أنهيتِ كل الدروس! أصبحتِ محترفة 💜' : 'أكملي، أنتِ تتقدمين بشكل رائع!'}</span>
           </div>
         </div>
       </header>
@@ -271,7 +271,7 @@ function Plan({ done, last, open, bigText, setBigText }: {
           <button className="card continue" onClick={() => (lastLesson && !done.includes(lastLesson.id) ? open(lastLesson.id, last!.step) : nextLesson && open(nextLesson.id))}>
             <div className="mini-art"><Art k={(lastLesson && !done.includes(lastLesson.id) ? lastLesson : nextLesson!).art} /></div>
             <div>
-              <span className="muted">{lastLesson && !done.includes(lastLesson.id) ? 'كمّلي من وين وقفتي' : 'الدرس الجاي'}</span>
+              <span className="muted">{lastLesson && !done.includes(lastLesson.id) ? 'أكملي من حيث توقفتِ' : 'الدرس التالي'}</span>
               <b>{(lastLesson && !done.includes(lastLesson.id) ? lastLesson : nextLesson!).title}</b>
             </div>
             <span className="go"><Icon d={I.play} size={22} /></span>
@@ -335,9 +335,9 @@ function Dict({ openLesson, toast }: { openLesson: (id: string) => void; toast: 
         </header>
         <div className="content">
           <div className="art-box">{sel.anim && ANIMS[sel.anim] ? <StitchAnim id={sel.anim} /> : <Art k={sel.id === 'mr' ? 'magicring' : sel.id} />}</div>
-          <SpeakBtn k={`st:${sel.id}`} text={`${sel.name}. ${sel.what} ${sel.how.join('، ')}`} onNoVoice={() => toast('الصوت العربي مو منزّل بالتلفون.')} big />
+          <SpeakBtn k={`st:${sel.id}`} text={`${sel.name}. ${sel.what} ${sel.how.join('، ')}`} onNoVoice={() => toast('الصوت العربي غير مثبّت في الهاتف.')} big />
           <p className="step-text">{sel.what}</p>
-          {sel.alt && <p className="muted">تسمّى أيضاً: {sel.alt}</p>}
+          {sel.alt && <p className="muted">تُسمّى أيضاً: {sel.alt}</p>}
           <div className="card names">
             <div><span className="muted">أمريكي</span><b dir="ltr">{sel.us}</b></div>
             <div><span className="muted">بريطاني</span><b dir="ltr">{sel.uk ?? '—'}</b></div>
@@ -345,7 +345,7 @@ function Dict({ openLesson, toast }: { openLesson: (id: string) => void; toast: 
           </div>
           <ol className="how">{sel.how.map((h) => <li key={h}>{h}</li>)}</ol>
           {sel.lesson && lessonById(sel.lesson)?.video && <VideoCard v={lessonById(sel.lesson)!.video!} />}
-          {sel.lesson && <button className="btn primary big" onClick={() => openLesson(sel.lesson!)}>افتحي الدرس كامل</button>}
+          {sel.lesson && <button className="btn primary big" onClick={() => openLesson(sel.lesson!)}>افتحي الدرس كاملاً</button>}
         </div>
       </div>
     )
@@ -355,8 +355,8 @@ function Dict({ openLesson, toast }: { openLesson: (id: string) => void; toast: 
       <header className="hero small"><h1>القاموس</h1><p>كل غرزة: اسمها ورمزها واختصارها</p></header>
       <div className="content">
         <div className="card translator">
-          <b>ترجمي سطر باترون</b>
-          <span className="muted">اكتبي أو الصقي سطر من أي باترون إنكليزي</span>
+          <b>ترجمة سطر من الباترون</b>
+          <span className="muted">اكتبي أو الصقي سطراً من أي باترون إنجليزي</span>
           <textarea dir="ltr" value={line} onChange={(e) => setLine(e.target.value)} rows={2} />
           <p className="tr-out">
             {tr.parts.map((p, k) => p.ar ? <span key={k} className="tr-chip"><span dir="ltr">{p.text}</span><small>{p.ar}</small></span> : <span key={k} dir="ltr" className="tr-raw">{p.text}</span>)}
@@ -388,7 +388,7 @@ function Counters({ counters, setCounters, activeId, setActiveId, ask }: {
   const buzz = () => { try { navigator.vibrate?.(15) } catch { /* */ } }
   return (
     <div className="screen">
-      <header className="hero small"><h1>العداد</h1><p>اضغطي بعد كل صف، وما تضيعين</p></header>
+      <header className="hero small"><h1>العداد</h1><p>اضغطي بعد كل صف حتى لا تضيعي</p></header>
       <div className="content">
         {counters.length > 0 && (
           <div className="chips">
@@ -403,24 +403,24 @@ function Counters({ counters, setCounters, activeId, setActiveId, ask }: {
               <span className="muted">الصف</span>
               <div className="count-num">{active.rows}</div>
               <div className="count-btns">
-                <button className="round-btn xl soft" aria-label="نقّصي صف" onClick={() => upd({ rows: Math.max(0, active.rows - 1) })}><Icon d={I.minus} size={34} /></button>
-                <button className="round-btn xxl primary" aria-label="زيدي صف" onClick={() => { buzz(); upd({ rows: active.rows + 1, sts: 0 }) }}><Icon d={I.plus} size={48} /></button>
+                <button className="round-btn xl soft" aria-label="إنقاص صف" onClick={() => upd({ rows: Math.max(0, active.rows - 1) })}><Icon d={I.minus} size={34} /></button>
+                <button className="round-btn xxl primary" aria-label="زيادة صف" onClick={() => { buzz(); upd({ rows: active.rows + 1, sts: 0 }) }}><Icon d={I.plus} size={48} /></button>
               </div>
             </div>
             <div className="card small-counter">
-              <div><span className="muted">الغرز بهذا الصف</span><b className="sts">{active.sts}</b></div>
+              <div><span className="muted">الغرز في هذا الصف</span><b className="sts">{active.sts}</b></div>
               <div className="count-btns">
-                <button className="round-btn soft" aria-label="نقّصي غرزة" onClick={() => upd({ sts: Math.max(0, active.sts - 1) })}><Icon d={I.minus} /></button>
-                <button className="round-btn primary" aria-label="زيدي غرزة" onClick={() => { buzz(); upd({ sts: active.sts + 1 }) }}><Icon d={I.plus} /></button>
+                <button className="round-btn soft" aria-label="إنقاص غرزة" onClick={() => upd({ sts: Math.max(0, active.sts - 1) })}><Icon d={I.minus} /></button>
+                <button className="round-btn primary" aria-label="زيادة غرزة" onClick={() => { buzz(); upd({ sts: active.sts + 1 }) }}><Icon d={I.plus} /></button>
               </div>
             </div>
             <div className="row-actions">
-              <button className="btn soft" onClick={() => ask(`تصفّرين عداد «${active.name}»؟`, () => upd({ rows: 0, sts: 0 }))}>صفّري</button>
-              <button className="btn danger" onClick={() => ask(`تمسحين عداد «${active.name}»؟`, () => { setCounters((cs) => cs.filter((c) => c.id !== active.id)); setActiveId(null) })}><Icon d={I.trash} size={20} /> امسحي</button>
+              <button className="btn soft" onClick={() => ask(`هل تريدين تصفير عداد «${active.name}»؟`, () => upd({ rows: 0, sts: 0 }))}>تصفير</button>
+              <button className="btn danger" onClick={() => ask(`هل تريدين حذف عداد «${active.name}»؟`, () => { setCounters((cs) => cs.filter((c) => c.id !== active.id)); setActiveId(null) })}><Icon d={I.trash} size={20} /> حذف</button>
             </div>
           </>
         ) : (
-          <div className="empty"><Art k="tools-yarn" /><p>ما عندج عداد بعد. اكتبي اسم المشروع وسوّي واحد.</p></div>
+          <div className="empty"><Art k="tools-yarn" /><p>لا يوجد عداد بعد. اكتبي اسم المشروع وأنشئي عداداً.</p></div>
         )}
         <div className="card add-counter">
           <b>عداد جديد</b>
@@ -429,7 +429,7 @@ function Counters({ counters, setCounters, activeId, setActiveId, ask }: {
             <button className="btn primary" disabled={!name.trim()} onClick={() => {
               const c: Counter = { id: String(Date.now()), name: name.trim(), rows: 0, sts: 0, updated: Date.now() }
               setCounters((cs) => [...cs, c]); setActiveId(c.id); setName('')
-            }}>أضيفي</button>
+            }}>إضافة</button>
           </div>
         </div>
       </div>
@@ -442,7 +442,7 @@ function Materials({ have, setHave, open }: { have: Record<string, number[]>; se
   const projects = LESSONS.filter((l) => l.materials)
   return (
     <div className="screen">
-      <header className="hero small"><h1>المواد</h1><p>علّمي على الشي اللي عندج قبل ما تبدين</p></header>
+      <header className="hero small"><h1>المواد</h1><p>ضعي علامة على ما لديكِ قبل أن تبدئي</p></header>
       <div className="content">
         {projects.map((p) => {
           const h = have[p.id] ?? []
@@ -451,7 +451,7 @@ function Materials({ have, setHave, open }: { have: Record<string, number[]>; se
             <div key={p.id} className="card mat-card">
               <div className="mat-head">
                 <div className="mini-art"><Art k={p.art} /></div>
-                <div><b>{p.title}</b><span className={'pill ' + (all ? 'ok' : 'warn')}>{all ? 'كلشي جاهز' : `${h.length}/${p.materials!.length}`}</span></div>
+                <div><b>{p.title}</b><span className={'pill ' + (all ? 'ok' : 'warn')}>{all ? 'كل شيء جاهز' : `${h.length}/${p.materials!.length}`}</span></div>
               </div>
               {p.materials!.map((m, k) => {
                 const on = h.includes(k)
@@ -552,7 +552,7 @@ export default function App() {
       {toastMsg && (
         <div className="toast" role="status">
           {toastMsg}
-          {toastMsg.includes('الصوت') && <button onClick={openVoiceInstall}>نزّليه</button>}
+          {toastMsg.includes('الصوت') && <button onClick={openVoiceInstall}>تثبيت</button>}
         </div>
       )}
       {confirm && (
@@ -561,7 +561,7 @@ export default function App() {
             <p>{confirm.q}</p>
             <div className="row-actions">
               <button className="btn soft" onClick={() => setConfirm(null)}>لا</button>
-              <button className="btn primary" onClick={() => { confirm.yes(); setConfirm(null) }}>إي</button>
+              <button className="btn primary" onClick={() => { confirm.yes(); setConfirm(null) }}>نعم</button>
             </div>
           </div>
         </div>
