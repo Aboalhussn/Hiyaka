@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,7 +32,7 @@ jobs:
       - name: Generate
         run: |
           node scripts/speech-list.ts
-          python scripts/gen_silma.py --shard ${{ matrix.shard }} --shards 8 --limit ${{ inputs.limit }}
+          python scripts/gen_silma.py --shard ${{ matrix.shard }} --shards 16 --limit ${{ inputs.limit }}
       - uses: actions/upload-artifact@v4
         with:
           name: voice-${{ matrix.shard }}
@@ -43,6 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main }
       - uses: actions/download-artifact@v4
         with: { path: parts }
       - name: Merge clips into public/audio and commit
@@ -61,4 +62,5 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -f public/audio
           git commit -m "Voice clips generated with SILMA TTS" || echo "no changes"
+          git pull --rebase -X ours origin main || true
           git push
