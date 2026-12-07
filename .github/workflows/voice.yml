@@ -27,8 +27,8 @@ jobs:
       - name: Install SILMA TTS (CPU)
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
           pip install silma-tts
+          python -c "import torch, torchvision, torchaudio; print(torch.__version__, torchvision.__version__, torchaudio.__version__)"
       - name: Generate
         run: |
           node scripts/speech-list.ts
