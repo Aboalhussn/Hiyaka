@@ -89,12 +89,13 @@ function RoundChart({ rounds, kind = 'sc', h = 300 }: { rounds: string[][]; kind
     items.forEach((k, i) => {
       const a = (i / n) * 360 - 90
       const rad = (a * Math.PI) / 180
-      const sym = k === 'inc' ? 'inc' : kind
+      const sym = k === 'inc' ? (kind === 'sc' ? 'inc' : 'hdcinc') : kind
       els.push(<RS key={`${ri}-${i}`} k={sym} x={cx + Math.cos(rad) * r} y={cy + Math.sin(rad) * r} rot={a + 90} s={kind === 'sc' ? 0.6 : 0.5} c={colors[ri]} />)
     })
     // غرزة منزلقة تسكّر الدورة
     const ra = (-90 - 360 / n / 2) * (Math.PI / 180)
     els.push(<circle key={'sl' + ri} cx={cx + Math.cos(ra) * r} cy={cy + Math.sin(ra) * r} r={3} fill={colors[ri]} />)
+    if (ri < rounds.length - 1) els.push(<Ch key={'jc' + ri} x={cx + Math.cos(ra) * (r + step / 2)} y={cy + Math.sin(ra) * (r + step / 2)} rot={-90 - 360 / n / 2 + 90} s={0.55} c={colors[ri + 1]} />)
     els.push(<g key={'n' + ri}><circle cx={300} cy={30 + ri * 26} r={11} fill={colors[ri]} /><text x={300} y={35 + ri * 26} fontSize={13} fontWeight={700} fill="#fff" textAnchor="middle" fontFamily="Readex Pro">{ri + 1}</text></g>)
   })
   return <Paper h={h}>{els}</Paper>
@@ -214,10 +215,13 @@ function ShellChart() {
   // سلاسل القلبة وأرقام الصفوف
   ;[[1, C1, yBase - 20], [2, C2, y2 - 10], [3, C3, y3 - 4], [4, C4, y4 - 4]].forEach(([n, c, y], i) => {
     const right = i % 2 === 0
-    els.push(<Num key={'n' + n} x={right ? 304 : 16} y={y as number} n={n as number} c={c as string} />)
+    els.push(<Num key={'n' + n} x={right ? 310 : 9} y={y as number} n={n as number} c={c as string} />)
   })
   // قوس التكرار
-  els.push(<path key="rep" d={`M${x0 + 3 * dx} ${yBase + 14} v6 H${x0 + 9 * dx} v-6`} fill="none" stroke={C2} strokeWidth={2} />)
+  els.push(<path key="rep" d={`M${x0 + 3.5 * dx} ${yBase + 14} v6 H${x0 + 9.5 * dx} v-6`} fill="none" stroke={C2} strokeWidth={2} />)
+  // سلاسل القلبة: 3 سلاسل (تنحسب عامود) يسار الصف 2 و4، وسلسلة يمين الصف 3
+  ;[[y2, C2], [y4 + 10, C4]].forEach(([yy, c], i) => [0, 1, 2].forEach((t) => els.push(<Ch key={`tc${i}${t}`} x={x0 - 15} y={(yy as number) - 2 - t * 10} rot={90} c={c as string} s={0.6} />)))
+  els.push(<Ch key="tc3" x={x0 + 12 * dx + 15} y={y3 + 4} rot={90} c={C3} s={0.6} />)
   els.push(<text key="rept" x={x0 + 6 * dx} y={yBase + 34} fontSize={11} textAnchor="middle" fill={C2} fontFamily="Readex Pro">يتكرر</text>)
   return <Paper h={300}>{els}</Paper>
 }
@@ -269,7 +273,7 @@ function LeafChart() {
 }
 
 function DoilyChart() {
-  const cx = 160, cy = 160
+  const cx = 158, cy = 165
   const els: ReactNode[] = [<circle key="mr" cx={cx} cy={cy} r={10} fill="none" stroke={INK} strokeWidth={2} strokeDasharray="4 3" />]
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * 360 - 90, r = (a * Math.PI) / 180
@@ -281,20 +285,23 @@ function DoilyChart() {
   }
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * 360 - 90
-    ;[-6, 6].forEach((o, j) => {
+    // الدورة 3: عامودين + سلسلتين
+    ;[-5, 5].forEach((o, j) => {
       const r = ((a + o) * Math.PI) / 180
-      els.push(<RS key={`c${i}${j}`} k="dc" x={cx + Math.cos(r) * 76} y={cy + Math.sin(r) * 76} rot={a + o + 90} s={0.36} c={C3} />)
+      els.push(<RS key={`c${i}${j}`} k="dc" x={cx + Math.cos(r) * 74} y={cy + Math.sin(r) * 74} rot={a + o + 90} s={0.34} c={C3} />)
     })
-    const ma = ((a + 15) * Math.PI) / 180
-    els.push(<Ch key={'cc' + i} x={cx + Math.cos(ma) * 84} y={cy + Math.sin(ma) * 84} rot={a + 15 + 90} s={0.55} c={C3} />)
-    // الدورة 5: مراوح
-    ;[-12, -6, 0, 6, 12].forEach((o, j) => {
-      const r = ((a + 15 + o) * Math.PI) / 180
-      els.push(<RS key={`d${i}${j}`} k="dc" x={cx + Math.cos(r) * 112} y={cy + Math.sin(r) * 112} rot={a + 15 + o + 90} s={0.34} c={C4} />)
-    })
+    ;[11, 19].forEach((o, j) => { const r = ((a + o) * Math.PI) / 180; els.push(<Ch key={`cc${i}${j}`} x={cx + Math.cos(r) * 80} y={cy + Math.sin(r) * 80} rot={a + o + 90} s={0.45} c={C3} />) })
+    // الدورة 4: (عامود، سلسلتين، عامود) فوق فتحة السلسلتين + سلسلة بين
+    const m = a + 15
+    ;[-6, 6].forEach((o, j) => { const r = ((m + o) * Math.PI) / 180; els.push(<RS key={`d${i}${j}`} k="dc" x={cx + Math.cos(r) * 100} y={cy + Math.sin(r) * 100} rot={m + o + 90} s={0.32} c={C2} />) })
+    { const r = (m * Math.PI) / 180; els.push(<Ch key={`dc${i}`} x={cx + Math.cos(r) * 110} y={cy + Math.sin(r) * 110} rot={m + 90} s={0.45} c={C2} />) }
+    { const r = ((a + 30) * Math.PI) / 180; els.push(<Ch key={`dd${i}`} x={cx + Math.cos(r) * 104} y={cy + Math.sin(r) * 104} rot={a + 30 + 90} s={0.45} c={C2} />) }
+    // الدورة 5: مروحة 5 عامود بكل فتحة سلسلتين + حشوة بالسلسلة
+    ;[-10, -5, 0, 5, 10].forEach((o, j) => { const r = ((m + o) * Math.PI) / 180; els.push(<RS key={`e${i}${j}`} k="dc" x={cx + Math.cos(r) * 128} y={cy + Math.sin(r) * 128} rot={m + o + 90} s={0.3} c={C4} />) })
+    { const r = ((a + 30) * Math.PI) / 180; els.push(<RS key={`es${i}`} k="sc" x={cx + Math.cos(r) * 120} y={cy + Math.sin(r) * 120} rot={a + 30 + 90} s={0.35} c={C4} />) }
   }
-  ;[[1, 26, C1], [2, 50, C2], [3, 76, C3], [5, 112, C4]].forEach(([n, r, c]) => els.push(<Num key={'n' + n} x={cx + 6} y={cy - (r as number) - 12} n={n as number} c={c as string} />))
-  return <Paper h={320}>{els}</Paper>
+  ;[[1, C1], [2, C2], [3, C3], [4, C2], [5, C4]].forEach(([n, c], i) => els.push(<g key={'n' + n}><circle cx={300} cy={22 + i * 24} r={10} fill={c as string} /><text x={300} y={27 + i * 24} fontSize={12} fontWeight={700} fill="#fff" textAnchor="middle" fontFamily="Readex Pro">{n as number}</text></g>))
+  return <Paper h={330}>{els}</Paper>
 }
 
 function RepeatChart() {
@@ -313,22 +320,22 @@ export const CHARTS: Record<string, { el: () => ReactNode; legend: string[] }> =
   'rows-sc': { el: () => <RowChart kind="sc" cols={8} rows={5} />, legend: ['ch', 'sc'] },
   'rows-hdc': { el: () => <RowChart kind="hdc" cols={8} rows={5} />, legend: ['ch', 'hdc'] },
   'rows-dc': { el: () => <RowChart kind="dc" cols={7} rows={4} />, legend: ['ch', 'dc'] },
-  circle: { el: () => <RoundChart rounds={circleRounds(4)} />, legend: ['mr', 'sc', 'inc', 'slst'] },
+  circle: { el: () => <RoundChart rounds={circleRounds(4)} />, legend: ['mr', 'sc', 'inc', 'slst', 'ch'] },
   'beanie-top': {
-    el: () => <RoundChart kind="hdc" rounds={[Array(8).fill('hdc'), Array(16).fill('hdc'), Array.from({ length: 24 }, (_, i) => (i % 3 === 2 ? 'hdc' : 'hdc'))]} />,
-    legend: ['mr', 'hdc', 'slst'],
+    el: () => <RoundChart kind="hdc" rounds={[Array(8).fill('hdc'), Array(8).fill('inc'), Array.from({ length: 16 }, (_, i) => (i % 2 ? 'inc' : 'hdc'))]} />,
+    legend: ['mr', 'hdc', 'hdcinc', 'slst', 'ch'],
   },
   flower: { el: () => <FlowerChart />, legend: ['mr', 'sc', 'hdc', 'dc', 'slst'] },
   granny: { el: () => <GrannyChart />, legend: ['mr', 'dc', 'ch'] },
   shell: { el: () => <ShellChart />, legend: ['ch', 'sc', 'dc'] },
   rose: { el: () => <RoseChart />, legend: ['ch', 'dc'] },
   leaf: { el: () => <LeafChart />, legend: ['ch', 'slst', 'sc', 'hdc', 'dc'] },
-  doily: { el: () => <DoilyChart />, legend: ['mr', 'dc', 'ch'] },
+  doily: { el: () => <DoilyChart />, legend: ['mr', 'dc', 'ch', 'sc'] },
   repeat: { el: () => <RepeatChart />, legend: ['ch', 'sc', 'inc'] },
 }
 
 const LEGEND_NAME: Record<string, string> = {
-  ch: 'سلسلة', slst: 'منزلقة', sc: 'حشو', hdc: 'نصف عامود', dc: 'عامود بلفة', tr: 'بلفتين', inc: 'زيادة', dec: 'تنقيص', mr: 'حلقة سحرية',
+  hdcinc: 'زيادة نصف عامود', ch: 'سلسلة', slst: 'منزلقة', sc: 'حشو', hdc: 'نصف عامود', dc: 'عامود بلفة', tr: 'بلفتين', inc: 'زيادة', dec: 'تنقيص', mr: 'حلقة سحرية',
 }
 
 export function ChartView({ k }: { k: string }) {

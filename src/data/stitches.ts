@@ -124,6 +124,16 @@ export const ABBR: { k: string; ar: string }[] = [
   { k: 'top', ar: 'راس' },
   { k: 'beg', ar: 'البداية' },
   { k: 'FO', ar: 'اقطعي الخيط وسكّري' },
+  { k: 'htr', ar: 'نصف عامود (بريطاني)' },
+  { k: 'dtr', ar: 'عامود بلفتين (بريطاني)' },
+  { k: 'ss', ar: 'منزلقة (بريطاني)' },
+  { k: 'cl', ar: 'عنقود' },
+  { k: 'picot', ar: 'بيكو' },
+  { k: 'FPdc', ar: 'عامود أمامي' },
+  { k: 'BPdc', ar: 'عامود خلفي' },
+  { k: 'RS', ar: 'الوجه' },
+  { k: 'WS', ar: 'الظهر' },
+  { k: 'end', ar: 'آخر' },
   { k: 'from hook', ar: 'من السنارة' },
   { k: 'to end', ar: 'للآخر' },
 ]
@@ -141,7 +151,7 @@ export function translatePattern(line: string): { parts: { text: string; ar?: st
       const seg = s.slice(i, i + a.k.length)
       const before = i === 0 ? ' ' : s[i - 1]
       const after = s[i + a.k.length] ?? ' '
-      const caseOk = a.k === 'MR' || a.k === 'BLO' || a.k === 'FLO' || a.k === 'FO' ? seg === a.k : seg.toLowerCase() === a.k.toLowerCase()
+      const caseOk = ['MR', 'BLO', 'FLO', 'FO', 'FPdc', 'BPdc', 'RS', 'WS'].includes(a.k) ? seg === a.k : seg.toLowerCase() === a.k.toLowerCase()
       if (caseOk && !/[a-zA-Z]/.test(before) && !/[a-zA-Z]/.test(after)) {
         parts.push({ text: seg, ar: a.ar })
         i += a.k.length
@@ -156,6 +166,7 @@ export function translatePattern(line: string): { parts: { text: string; ar?: st
       i++
     }
   }
+  if (/\b(htr|dtr|ss)\b/.test(s)) notes.push('هذا باترون بريطاني! dc عندهم = حشو، و tr = عامود بلفة.')
   if (/\*/.test(s)) notes.push('النجمة * : الشي اللي بين النجمتين تكرّريه.')
   if (/\(\d+\)\s*$/.test(s.trim())) notes.push('الرقم بين قوسين بالآخر = عدد الغرز اللي لازم يطلع عندج بنهاية هذا الصف.')
   if (/\[|\]/.test(s)) notes.push('الأقواس [ ] : مجموعة غرز تنعاد بالعدد اللي بعدها.')

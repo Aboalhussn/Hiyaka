@@ -82,8 +82,8 @@ export const ANIMS: Record<string, { title: string; frames: Frame[] }> = {
   hdc: {
     title: 'نصف عامود',
     frames: [
-      { n: 2, act: 'yo', say: 'لفّة على السنارة' },
-      { n: 2, act: 'insert', say: 'دخّلي بالغرزة' },
+      { n: 1, act: 'yo', say: 'لفّة على السنارة' },
+      { n: 2, act: 'insert', say: 'دخّلي بالغرزة (حلقتين)' },
       { n: 3, act: 'pullup', say: 'لفّي واسحبي — 3 حلقات' },
       { n: 3, act: 'yo', say: 'لفّي' },
       { n: 3, act: 'through', k: 3, say: 'اسحبي من الـ3 سوا' },
@@ -93,8 +93,8 @@ export const ANIMS: Record<string, { title: string; frames: Frame[] }> = {
   dc: {
     title: 'عامود بلفة',
     frames: [
-      { n: 2, act: 'yo', say: 'لفّة وحدة على السنارة' },
-      { n: 2, act: 'insert', say: 'دخّلي بالغرزة' },
+      { n: 1, act: 'yo', say: 'لفّة وحدة على السنارة' },
+      { n: 2, act: 'insert', say: 'دخّلي بالغرزة (حلقتين)' },
       { n: 3, act: 'pullup', say: 'لفّي واسحبي — 3 حلقات' },
       { n: 3, act: 'through', k: 2, say: 'لفّي واسحبي من حلقتين' },
       { n: 2, act: 'through', k: 2, say: 'لفّي واسحبي من آخر حلقتين' },
@@ -104,8 +104,8 @@ export const ANIMS: Record<string, { title: string; frames: Frame[] }> = {
   tr: {
     title: 'عامود بلفتين',
     frames: [
-      { n: 3, act: 'yo', say: 'لفّتين على السنارة' },
-      { n: 3, act: 'insert', say: 'دخّلي بالغرزة' },
+      { n: 1, act: 'yo', k: 2, say: 'لفّتين على السنارة' },
+      { n: 3, act: 'insert', say: 'دخّلي بالغرزة (3 حلقات)' },
       { n: 4, act: 'pullup', say: 'لفّي واسحبي — 4 حلقات' },
       { n: 4, act: 'through', k: 2, say: 'اسحبي من حلقتين (1)' },
       { n: 3, act: 'through', k: 2, say: 'اسحبي من حلقتين (2)' },
@@ -135,6 +135,7 @@ function HookFrame({ f, kind }: { f: Frame; kind: string }) {
         <Loop key={i} cx={loopX(i)} cy={hookY} hl={f.act === 'through' && i < (f.k ?? 0)} />
       ))}
       {f.act === 'yo' && <Loop cx={50} cy={hookY} rx={8} ry={15} c={PK} />}
+      {f.act === 'yo' && (f.k ?? 1) > 1 && <Loop cx={36} cy={hookY} rx={7} ry={13} c={PK} />}
       {f.act === 'insert' && <path d="M55 95 L60 168" stroke={PKD} strokeWidth={4} strokeDasharray="6 6" markerEnd="url(#ar)" />}
       {f.act === 'pullup' && <path d="M62 165 L62 105" stroke={PKD} strokeWidth={4} strokeDasharray="6 6" markerEnd="url(#ar)" />}
       {f.act === 'through' && (
@@ -193,6 +194,13 @@ export function Sym({ k, x, y, s = 1, c = INK }: { k: string; x: number; y: numb
     case 'dec': return g(<path d="M-10 12 L0 -12 L10 12" />)
     case 'mr': return g(<circle cx={0} cy={0} r={13} strokeDasharray="4 3" />)
     case 'sp': return g(<path d="M-14 0 Q0 -16 14 0" strokeDasharray="3 3" />)
+    case 'hdcinc': return g(<path d="M0 14 L-9 -14 M-15 -14 L-3 -14 M0 14 L9 -14 M3 -14 L15 -14" />)
+    case 'cl': return g(<path d="M0 -16 L-12 16 M0 -16 L0 16 M0 -16 L12 16 M-9 4 L-3 0 M-3 6 L3 2 M3 4 L9 0" />)
+    case 'picot': return g(<><ellipse cx={-9} cy={4} rx={6} ry={4} /><ellipse cx={0} cy={-6} rx={4} ry={6} /><ellipse cx={9} cy={4} rx={6} ry={4} /><circle cx={0} cy={12} r={2.5} fill={c} /></>)
+    case 'puff': return g(<ellipse cx={0} cy={0} rx={8} ry={16} />)
+    case 'pop': return g(<path d="M0 -16 L14 -4 L9 14 L-9 14 L-14 -4 Z" />)
+    case 'fpdc': return g(<path d="M-9 -18 L9 -18 M0 -18 L0 14 Q0 20 -6 18 M-6 2 L6 -4" />)
+    case 'bpdc': return g(<path d="M-9 -18 L9 -18 M0 -18 L0 14 Q0 20 6 18 M-6 2 L6 -4" />)
     case 'blo': return g(<path d="M-12 6 Q0 -12 12 6" />)
     case 'flo': return g(<path d="M-12 -6 Q0 12 12 -6" />)
     default: return <g strokeWidth={sw} />
@@ -610,6 +618,30 @@ const ART: Record<string, () => ReactNode> = {
   ),
   'sym-incdec': () => (
     <Svg label="رمز الزيادة والتنقيص"><Bg /><Sym k="inc" x={110} y={100} s={2.6} c={YD} /><Sym k="dec" x={215} y={100} s={2.6} c={PKD} /><T x={110} y={180} s={15}>زيادة</T><T x={215} y={180} s={15}>تنقيص</T></Svg>
+  ),
+  'sym-extra': () => (
+    <Svg label="رموز إضافية">
+      <Bg />
+      {[['cl', 'عنقود'], ['picot', 'بيكو'], ['puff', 'بوف'], ['pop', 'بوبكورن'], ['fpdc', 'عامود أمامي'], ['bpdc', 'عامود خلفي'], ['blo', 'حلقة خلفية'], ['flo', 'حلقة أمامية']].map(([k, n], i) => {
+        const x = 50 + (i % 4) * 73
+        const y = 65 + Math.floor(i / 4) * 95
+        return (
+          <g key={k}>
+            <Sym k={k} x={x} y={y} s={1.1} c={i % 2 ? PKD : YD} />
+            <T x={x} y={y + 45} s={12}>{n}</T>
+          </g>
+        )
+      })}
+    </Svg>
+  ),
+  'sym-space': () => (
+    <Svg label="الشغل داخل فتحة السلسلة">
+      <Bg />
+      {Array.from({ length: 9 }).map((_, i) => <ellipse key={i} cx={40 + i * 30} cy={190} rx={13} ry={7} fill="none" stroke={INK} strokeWidth={2.5} />)}
+      <path d="M100 178 Q160 120 220 178" fill="none" stroke={YD} strokeWidth={3} strokeDasharray="6 4" />
+      {[-50, -25, 0, 25, 50].map((a, j) => { const r = (a * Math.PI) / 180; return <g key={j} transform={`translate(${160 + Math.sin(r) * 34} ${140 - Math.cos(r) * 34}) rotate(${a})`}><Sym k="dc" x={0} y={0} s={0.8} c={PKD} /></g> })}
+      <T x={160} y={40} s={15}>المروحة فوق قوس = داخل الفتحة كلها</T>
+    </Svg>
   ),
   gauge: () => (
     <Svg label="القياس">

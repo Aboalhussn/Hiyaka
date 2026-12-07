@@ -182,7 +182,7 @@ function LessonView({ lesson, startStep, done, onDone, onClose, onStep, toast, o
         </div>
         {step.chart && <ChartLegend k={step.chart} />}
 
-        <SpeakBtn k={`${lesson.id}:${i}`} text={speechFor(step)} onNoVoice={noVoice} auto={autoVoice && !step.quiz} big />
+        <SpeakBtn k={`${lesson.id}:${i}`} text={speechFor(step)} onNoVoice={noVoice} auto={autoVoice} big />
 
         <p className="step-text">{step.t}</p>
         {step.quiz && (
