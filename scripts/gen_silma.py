@@ -1,7 +1,7 @@
 """يولّد ملفات الصوت بنموذج SILMA TTS (مفتوح المصدر، Apache-2.0) بالعربية الفصحى.
 الاستعمال: python scripts/gen_silma.py --shard 0 --shards 6 [--limit 3]"""
 import argparse, hashlib, json, os, subprocess, sys, time, glob
-import silma_tts
+import silma_tts.api as sapi
 from silma_tts.api import SilmaTTS
 
 ap = argparse.ArgumentParser()
@@ -18,7 +18,7 @@ if a.limit:
     items = items[: a.limit]
 os.makedirs(a.out, exist_ok=True)
 
-pkg = os.path.dirname(silma_tts.__file__)
+pkg = os.path.dirname(os.path.abspath(sapi.__file__))
 refs = glob.glob(os.path.join(pkg, '**', 'ar.ref*.wav'), recursive=True)
 print('reference samples:', refs, flush=True)
 ref = refs[0]
