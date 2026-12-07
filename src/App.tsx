@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { LESSONS, STAGES, lessonById, type Lesson, type StageId } from './data/lessons'
 import { STITCHES, translatePattern, type Stitch } from './data/stitches'
 import { Art, StitchAnim, Sym, ANIMS } from './components/Art'
+import { ChartView, ChartLegend } from './components/Charts'
 import { usePersisted, type Counter } from './lib/store'
-import { speak, stop, openVoiceInstall } from './lib/speak'
+import { play, stop, openVoiceInstall } from './lib/speak'
+import { speechFor } from './data/lessons'
 import { App as CapApp } from '@capacitor/app'
 import './App.css'
 
@@ -26,6 +28,7 @@ const I = {
   minus: <path d="M5 12h14" />,
   trash: <path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  video: <path d="M3 7a2 2 0 012-2h10a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2zM17 10l4-2v8l-4-2M9 9l4 3-4 3z" />,
 }
 const Icon = ({ d, size = 26 }: { d: ReactNode; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -33,11 +36,39 @@ const Icon = ({ d, size = 26 }: { d: ReactNode; size?: number }) => (
   </svg>
 )
 
+// ───────── زر الرجوع: كل نافذة مفتوحة تسجّل نفسها ─────────
+const backStack: (() => void)[] = []
+function useBack(active: boolean, fn: () => void) {
+  const ref = useRef(fn)
+  ref.current = fn
+  useEffect(() => {
+    if (!active) return
+    const h = () => ref.current()
+    backStack.push(h)
+    return () => { const i = backStack.lastIndexOf(h); if (i >= 0) backStack.splice(i, 1) }
+  }, [active])
+}
+
+const openVideo = (id: string) => window.open(`https://www.youtube.com/watch?v=${id}`, '_blank')
+
+function VideoCard({ v }: { v: { id: string; title: string } }) {
+  return (
+    <button className="video-card" onClick={() => openVideo(v.id)}>
+      <span className="video-thumb">
+        <img src={`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`} alt="" loading="lazy" onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')} />
+        <span className="play-badge"><Icon d={I.play} size={22} /></span>
+      </span>
+      <span className="video-text"><b>شوفي الفيديو</b><span className="muted">{v.title}</span></span>
+    </button>
+  )
+}
+
 // ───────── تكبير الصورة باللمس ─────────
 function ZoomViewer({ children, onClose }: { children: ReactNode; onClose: () => void }) {
   const [s, setS] = useState(1)
   const [p, setP] = useState({ x: 0, y: 0 })
   const g = useRef<{ d0: number; s0: number; x0: number; y0: number; px: number; py: number } | null>(null)
+  useBack(true, onClose)
   const dist = (t: React.TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY)
   return (
     <div className="zoom" role="dialog" aria-label="تكبير الصورة">
@@ -69,54 +100,61 @@ function ZoomViewer({ children, onClose }: { children: ReactNode; onClose: () =>
 }
 
 // ───────── زر الصوت ─────────
-function SpeakBtn({ text, onNoVoice }: { text: string; onNoVoice: () => void }) {
+function SpeakBtn({ k, text, onNoVoice, auto = false, big = false }: { k: string; text: string; onNoVoice: () => void; auto?: boolean; big?: boolean }) {
   const [on, setOn] = useState(false)
+  const start = async () => {
+    setOn(true)
+    const r = await play(k, text, () => setOn(false))
+    setOn(false)
+    if (r === 'novoice') onNoVoice()
+  }
+  useEffect(() => {
+    if (!auto) return
+    const t = setTimeout(start, 350)
+    return () => { clearTimeout(t); stop() }
+  }, [k, auto]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <button
-      className={'speak ' + (on ? 'on' : '')}
-      onClick={async () => {
-        if (on) { await stop(); setOn(false); return }
-        setOn(true)
-        const r = await speak(text)
-        setOn(false)
-        if (r === 'novoice') onNoVoice()
-      }}
-    >
-      <Icon d={on ? I.pause : I.sound} />
-      {on ? 'وقّفي' : 'اسمعي'}
+    <button className={'speak ' + (on ? 'on ' : '') + (big ? 'big' : '')} onClick={() => (on ? stop() : start())}>
+      <span className={'eq ' + (on ? 'go' : '')}><i /><i /><i /></span>
+      {on ? 'وقّفي الصوت' : 'اسمعي الشرح'}
     </button>
   )
 }
 
 // ───────── شاشة الدرس ─────────
-function LessonView({ lesson, startStep, done, onDone, onClose, onStep, toast, onCounter }: {
+function LessonView({ lesson, startStep, done, onDone, onClose, onStep, toast, onCounter, autoVoice, setAutoVoice }: {
   lesson: Lesson; startStep: number; done: boolean
   onDone: () => void; onClose: () => void; onStep: (i: number) => void; toast: (m: string) => void; onCounter: () => void
+  autoVoice: boolean; setAutoVoice: (v: boolean) => void
 }) {
   const [i, setI] = useState(Math.min(startStep, lesson.steps.length - 1))
   const [zoom, setZoom] = useState(false)
   const [picked, setPicked] = useState<number | null>(null)
   const [finished, setFinished] = useState(false)
+  const [showText, setShowText] = useState(false)
   const step = lesson.steps[i]
   const last = i === lesson.steps.length - 1
-  useEffect(() => { onStep(i); setPicked(null); stop() }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { onStep(i); setPicked(null); setShowText(false); stop() }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { stop() }, [])
-  const speakText = [step.t, step.pattern ? '' : '', step.tip ? 'نصيحة: ' + step.tip : '', step.quiz ? step.quiz.q : ''].filter(Boolean).join('. ')
   const noVoice = () => toast('الصوت العربي مو منزّل بالتلفون. نزّليه من الإعدادات.')
+  useBack(!zoom, onClose)
 
   if (finished) {
     return (
       <div className="screen lesson">
         <div className="done-screen">
           <div className="done-badge"><Icon d={I.check} size={56} /></div>
-          <h2>عاشت إيدچ! 💜</h2>
+          <h2>عاشت إيدج! 💜</h2>
           <p>خلّصتي درس «{lesson.title}»</p>
-          {lesson.counter && <button className="btn soft" onClick={onCounter}>افتحي العداد لهذا المشروع</button>}
+          {lesson.video && <VideoCard v={lesson.video} />}
+          {lesson.counter && <button className="btn soft big" onClick={onCounter}>افتحي العداد لهذا المشروع</button>}
           <button className="btn primary big" onClick={onClose}>رجوع للمخطط</button>
         </div>
       </div>
     )
   }
+
+  const visual = step.chart ? <ChartView k={step.chart} /> : step.anim ? <StitchAnim id={step.anim} key={step.anim + i} /> : <Art k={step.art ?? lesson.art} />
 
   return (
     <div className="screen lesson">
@@ -126,6 +164,9 @@ function LessonView({ lesson, startStep, done, onDone, onClose, onStep, toast, o
           <h1>{lesson.title}</h1>
           <span>خطوة {i + 1} من {lesson.steps.length}</span>
         </div>
+        {lesson.video && (
+          <button className="round-btn video-btn" aria-label="فيديو الدرس" onClick={() => openVideo(lesson.video!.id)}><Icon d={I.video} /></button>
+        )}
       </header>
       <div className="progress"><div style={{ width: `${((i + 1) / lesson.steps.length) * 100}%` }} /></div>
 
@@ -136,13 +177,14 @@ function LessonView({ lesson, startStep, done, onDone, onClose, onStep, toast, o
             <ul>{lesson.materials.map((m) => <li key={m}>{m}</li>)}</ul>
           </div>
         )}
-        <div className="art-box">
-          {step.anim ? <StitchAnim id={step.anim} key={step.anim + i} /> : <Art k={step.art ?? lesson.art} />}
-          <button className="zoom-btn" aria-label="كبّري الصورة" onClick={() => setZoom(true)}><Icon d={I.zoom} size={22} /> كبّري</button>
+        <div className={'art-box ' + (step.chart ? 'chart' : '')} role="button" aria-label="كبّري الصورة" onClick={() => setZoom(true)}>
+          {visual}
         </div>
+        {step.chart && <ChartLegend k={step.chart} />}
+
+        <SpeakBtn k={`${lesson.id}:${i}`} text={speechFor(step)} onNoVoice={noVoice} auto={autoVoice && !step.quiz} big />
 
         <p className="step-text">{step.t}</p>
-        {step.pattern && <pre className="pattern" dir="ltr">{step.pattern}</pre>}
         {step.quiz && (
           <div className="quiz">
             <p className="quiz-q">{step.quiz.q}</p>
@@ -160,13 +202,23 @@ function LessonView({ lesson, startStep, done, onDone, onClose, onStep, toast, o
           </div>
         )}
         {step.tip && <div className="tip"><b>نصيحة:</b> {step.tip}</div>}
-        <SpeakBtn text={speakText} onNoVoice={noVoice} />
+        {step.pattern && (
+          <div className="written">
+            <button className="link-btn" onClick={() => setShowText(!showText)}>{showText ? 'اخفي الباترون المكتوب' : 'اظهري الباترون المكتوب (إنكليزي)'}</button>
+            {showText && <pre className="pattern" dir="ltr">{step.pattern}</pre>}
+          </div>
+        )}
+        {i === 0 && lesson.video && <VideoCard v={lesson.video} />}
+        <label className="auto-voice">
+          <input type="checkbox" checked={autoVoice} onChange={(e) => setAutoVoice(e.target.checked)} />
+          <span className="switch" /> اقري الشرح تلقائياً بكل خطوة
+        </label>
       </div>
 
       <footer className="lesson-nav">
         <button className="btn soft" disabled={i === 0} onClick={() => setI(i - 1)}>السابق</button>
         {last ? (
-          <button className="btn primary grow" onClick={() => { onDone(); setFinished(true) }}>{done ? 'خلصت ✓' : 'خلّصت الدرس 🎉'}</button>
+          <button className="btn primary grow" onClick={() => { stop(); onDone(); setFinished(true) }}>{done ? 'خلصت ✓' : 'خلّصت الدرس 🎉'}</button>
         ) : (
           <button className="btn primary grow" disabled={!!step.quiz && picked === null} onClick={() => setI(i + 1)}>
             {step.quiz && picked === null ? 'جاوبي أول' : 'التالي'}
@@ -176,7 +228,7 @@ function LessonView({ lesson, startStep, done, onDone, onClose, onStep, toast, o
 
       {zoom && (
         <ZoomViewer onClose={() => setZoom(false)}>
-          {step.anim ? <StitchAnim id={step.anim} /> : <Art k={step.art ?? lesson.art} />}
+          {visual}
         </ZoomViewer>
       )}
     </div>
@@ -269,8 +321,9 @@ function Plan({ done, last, open, bigText, setBigText }: {
 }
 
 // ───────── القاموس ─────────
-function Dict({ openLesson }: { openLesson: (id: string) => void }) {
+function Dict({ openLesson, toast }: { openLesson: (id: string) => void; toast: (m: string) => void }) {
   const [sel, setSel] = useState<Stitch | null>(null)
+  useBack(!!sel, () => setSel(null))
   const [line, setLine] = useState('*sc 2, inc* rep 6 times (24)')
   const tr = useMemo(() => translatePattern(line), [line])
   if (sel) {
@@ -282,6 +335,7 @@ function Dict({ openLesson }: { openLesson: (id: string) => void }) {
         </header>
         <div className="content">
           <div className="art-box">{sel.anim && ANIMS[sel.anim] ? <StitchAnim id={sel.anim} /> : <Art k={sel.id === 'mr' ? 'magicring' : sel.id} />}</div>
+          <SpeakBtn k={`st:${sel.id}`} text={`${sel.name}. ${sel.what} ${sel.how.join('، ')}`} onNoVoice={() => toast('الصوت العربي مو منزّل بالتلفون.')} big />
           <p className="step-text">{sel.what}</p>
           {sel.alt && <p className="muted">تسمّى أيضاً: {sel.alt}</p>}
           <div className="card names">
@@ -290,6 +344,7 @@ function Dict({ openLesson }: { openLesson: (id: string) => void }) {
             <div><span className="muted">الرمز</span><svg viewBox="-30 -30 60 60" width={52} height={52}><Sym k={sel.symbol} x={0} y={0} s={1} c="#6A4BB3" /></svg></div>
           </div>
           <ol className="how">{sel.how.map((h) => <li key={h}>{h}</li>)}</ol>
+          {sel.lesson && lessonById(sel.lesson)?.video && <VideoCard v={lessonById(sel.lesson)!.video!} />}
           {sel.lesson && <button className="btn primary big" onClick={() => openLesson(sel.lesson!)}>افتحي الدرس كامل</button>}
         </div>
       </div>
@@ -365,7 +420,7 @@ function Counters({ counters, setCounters, activeId, setActiveId, ask }: {
             </div>
           </>
         ) : (
-          <div className="empty"><Art k="tools-yarn" /><p>ما عندچ عداد بعد. اكتبي اسم المشروع وسوّي واحد.</p></div>
+          <div className="empty"><Art k="tools-yarn" /><p>ما عندج عداد بعد. اكتبي اسم المشروع وسوّي واحد.</p></div>
         )}
         <div className="card add-counter">
           <b>عداد جديد</b>
@@ -387,7 +442,7 @@ function Materials({ have, setHave, open }: { have: Record<string, number[]>; se
   const projects = LESSONS.filter((l) => l.materials)
   return (
     <div className="screen">
-      <header className="hero small"><h1>المواد</h1><p>علّمي على الشي اللي عندچ قبل ما تبدين</p></header>
+      <header className="hero small"><h1>المواد</h1><p>علّمي على الشي اللي عندج قبل ما تبدين</p></header>
       <div className="content">
         {projects.map((p) => {
           const h = have[p.id] ?? []
@@ -426,6 +481,7 @@ export default function App() {
   const [activeCounter, setActiveCounter] = usePersisted<string | null>('activeCounter', null)
   const [have, setHave] = usePersisted<Record<string, number[]>>('have', {})
   const [bigText, setBigText] = usePersisted<number>('textSize', 1)
+  const [autoVoice, setAutoVoice] = usePersisted<boolean>('autoVoice', true)
   const [lesson, setLesson] = useState<{ id: string; step: number } | null>(null)
   const [toastMsg, setToastMsg] = useState<string | null>(null)
   const [confirm, setConfirm] = useState<{ q: string; yes: () => void } | null>(null)
@@ -438,6 +494,7 @@ export default function App() {
   const backRef = useRef<() => void>(() => {})
   backRef.current = () => {
     if (confirm) setConfirm(null)
+    else if (backStack.length) backStack[backStack.length - 1]()
     else if (lesson) setLesson(null)
     else if (tab !== 'plan') setTab('plan')
     else CapApp.exitApp()
@@ -473,11 +530,13 @@ export default function App() {
           onClose={() => setLesson(null)}
           toast={toast}
           onCounter={() => openCounterFor(L)}
+          autoVoice={autoVoice}
+          setAutoVoice={setAutoVoice}
         />
       ) : (
         <>
           {tab === 'plan' && <Plan done={done} last={last} open={open} bigText={bigText} setBigText={setBigText} />}
-          {tab === 'dict' && <Dict openLesson={(id) => open(id)} />}
+          {tab === 'dict' && <Dict openLesson={(id) => open(id)} toast={toast} />}
           {tab === 'counter' && <Counters counters={counters} setCounters={setCounters} activeId={activeCounter} setActiveId={setActiveCounter} ask={(q, yes) => setConfirm({ q, yes })} />}
           {tab === 'materials' && <Materials have={have} setHave={setHave} open={open} />}
           <nav className="tabbar">

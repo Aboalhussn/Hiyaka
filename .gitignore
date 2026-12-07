@@ -29,3 +29,7 @@ android/build
 android/.gradle
 android/local.properties
 *.apk
+
+# generated voice clips (built in CI)
+public/audio/
+speech.json

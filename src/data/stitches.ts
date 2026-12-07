@@ -21,7 +21,7 @@ export const STITCHES: Stitch[] = [
     id: 'ch', name: 'سلسلة', alt: 'غرزة سلسلة / جنزير', us: 'ch', usFull: 'chain', uk: 'ch', symbol: 'ch',
     anim: 'ch', lesson: 'chain',
     what: 'أساس كل شغل. حلقات وحدة ورا وحدة مثل الجنزير.',
-    how: ['لفّي الخيط على السنارة (لفّة)', 'اسحبيه من الحلقة اللي على السنارة', 'صارت عندچ غرزة سلسلة وحدة'],
+    how: ['لفّي الخيط على السنارة (لفّة)', 'اسحبيه من الحلقة اللي على السنارة', 'صارت عندج غرزة سلسلة وحدة'],
   },
   {
     id: 'slst', name: 'غرزة منزلقة', alt: 'غرزة مخفية / سحب', us: 'sl st', usFull: 'slip stitch', uk: 'ss', symbol: 'slst',
@@ -33,7 +33,7 @@ export const STITCHES: Stitch[] = [
     id: 'sc', name: 'حشو', alt: 'عامود قصير / عامود بدون لفة', us: 'sc', usFull: 'single crochet', uk: 'dc', symbol: 'sc',
     anim: 'sc', lesson: 'sc',
     what: 'غرزة قصيرة ومتماسكة. أكثر غرزة تنستخدم بالدمى والشنط.',
-    how: ['دخّلي السنارة بالغرزة', 'لفّي واسحبي — صار عندچ حلقتين', 'لفّي واسحبي من الحلقتين'],
+    how: ['دخّلي السنارة بالغرزة', 'لفّي واسحبي — صار عندج حلقتين', 'لفّي واسحبي من الحلقتين'],
   },
   {
     id: 'hdc', name: 'نصف عامود', alt: 'نص عامود', us: 'hdc', usFull: 'half double crochet', uk: 'htr', symbol: 'hdc',
@@ -66,7 +66,7 @@ export const STITCHES: Stitch[] = [
   {
     id: 'mr', name: 'الحلقة السحرية', alt: 'الدائرة السحرية', us: 'MR', usFull: 'magic ring', uk: 'MR', symbol: 'mr', lesson: 'magicring',
     what: 'بداية الشغل الدائري بدون فتحة بالنص.',
-    how: ['لفّي الخيط على صابعچ دائرة', 'سوّي الغرز داخل الدائرة', 'اسحبي الطرف حتى تتسكّر'],
+    how: ['لفّي الخيط على صابعج دائرة', 'سوّي الغرز داخل الدائرة', 'اسحبي الطرف حتى تتسكّر'],
   },
   {
     id: 'sp', name: 'فراغ (فتحة سلسلة)', us: 'ch-sp', usFull: 'chain space', uk: 'ch-sp', symbol: 'sp',
@@ -76,12 +76,12 @@ export const STITCHES: Stitch[] = [
   {
     id: 'blo', name: 'الحلقة الخلفية فقط', us: 'BLO', usFull: 'back loop only', uk: 'BLO', symbol: 'blo',
     what: 'تدخلين بالخيط الورّاني بس، يطلع خط بارز حلو.',
-    how: ['كل غرزة فوگها خيطين مثل حرف V', 'دخّلي بالخيط البعيد عنچ بس'],
+    how: ['كل غرزة فوكها خيطين مثل حرف V', 'دخّلي بالخيط البعيد عنج بس'],
   },
   {
     id: 'flo', name: 'الحلقة الأمامية فقط', us: 'FLO', usFull: 'front loop only', uk: 'FLO', symbol: 'flo',
-    what: 'تدخلين بالخيط القريب عليچ بس.',
-    how: ['دخّلي بالخيط القريب عليچ بس'],
+    what: 'تدخلين بالخيط القريب عليج بس.',
+    how: ['دخّلي بالخيط القريب عليج بس'],
   },
 ]
 
@@ -157,7 +157,7 @@ export function translatePattern(line: string): { parts: { text: string; ar?: st
     }
   }
   if (/\*/.test(s)) notes.push('النجمة * : الشي اللي بين النجمتين تكرّريه.')
-  if (/\(\d+\)\s*$/.test(s.trim())) notes.push('الرقم بين قوسين بالآخر = عدد الغرز اللي لازم يطلع عندچ بنهاية هذا الصف.')
+  if (/\(\d+\)\s*$/.test(s.trim())) notes.push('الرقم بين قوسين بالآخر = عدد الغرز اللي لازم يطلع عندج بنهاية هذا الصف.')
   if (/\[|\]/.test(s)) notes.push('الأقواس [ ] : مجموعة غرز تنعاد بالعدد اللي بعدها.')
   if (/\(.*[a-z].*\)\s*in/i.test(s)) notes.push('الغرز اللي بين قوسين ( ) كلها تنشغل بنفس المكان.')
   const m = s.match(/(\d+)\s*(sc|hdc|dc|tr)\s+in\s+(?:the\s+)?(?:same|next|each)/i)
