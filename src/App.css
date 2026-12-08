@@ -252,3 +252,175 @@ button:disabled { opacity: 0.45; cursor: default; }
 .auto-voice input:checked + .switch { background: var(--primary); }
 .auto-voice input:checked + .switch::after { inset-inline-start: 23px; }
 .done-screen .video-card { max-width: 420px; }
+
+/* ───────── أغلفة تخطيط (في الوضع العمودي لا تؤثر إطلاقاً) ───────── */
+.lesson-visual, .lesson-text, .detail-visual, .detail-text, .done-head, .done-actions { display: contents; }
+.lesson-text .materials-mini { order: -1; }
+
+/* ═════════ الوضع الأفقي: هاتف وتابلت ═════════ */
+@media (orientation: landscape) and (min-width: 600px) {
+  .app { max-width: none; }
+  .content { max-width: 1080px; margin: 0 auto; width: 100%; }
+  .app.with-tabs .content { padding-inline: 24px; }
+  .app.with-tabs .hero { padding-inline: max(24px, calc((100% - 1080px) / 2 + 24px)); }
+  .app.with-tabs .lesson-top { max-width: 1080px; margin: 0 auto; padding-inline: 24px; padding-left: max(24px, env(safe-area-inset-left)); }
+
+  /* الهيرو مضغوط: العنوان والتقدّم في صف واحد */
+  .hero { padding-top: calc(env(safe-area-inset-top) + 16px); padding-bottom: 16px; border-radius: 0 0 28px 28px; }
+  .hero.small { padding-bottom: 16px; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .hero.small p { margin: 0; }
+  .hero:not(.small) { display: flex; align-items: center; gap: 20px; }
+  .hero:not(.small) .hero-row { flex: 1; align-items: center; }
+  .hero:not(.small) .hero-progress { margin-top: 0; flex: 1.3; max-width: 520px; padding: 8px 14px; }
+  .hero .ring { width: 54px; height: 54px; }
+  .hero .ring span { width: 42px; height: 42px; }
+
+  /* المخطط: بطاقات الدروس في عمودين */
+  .path { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 30px; row-gap: 12px; }
+  .path::before { display: none; }
+  .content.plan .continue { max-width: 620px; }
+
+  /* ───── شاشة الدرس: لوحتان ───── */
+  .screen.lesson-grid {
+    display: grid; height: 100vh; height: 100dvh; overflow: hidden; padding-bottom: 0; min-height: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: 'top top' 'prog prog' 'vis txt' 'vis nav';
+    padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
+  }
+  .lesson-grid .lesson-top { grid-area: top; padding: calc(env(safe-area-inset-top) + 10px) 20px 8px; }
+  .lesson-grid .progress { grid-area: prog; }
+  .lesson-grid .lesson-body { display: contents; }
+  .lesson-visual {
+    grid-area: vis; display: flex; flex-direction: column; gap: 10px; min-height: 0;
+    overflow-y: auto; overscroll-behavior: contain; container-type: size;
+    padding: 14px; padding-inline-end: 8px; padding-bottom: calc(env(safe-area-inset-bottom) + 14px);
+  }
+  .lesson-visual .art-box { flex: none; display: flex; flex-direction: column; justify-content: center; }
+  /* الصورة تتسع داخل ارتفاع اللوحة دون تمرير */
+  .lesson-visual .art-box .art-svg { max-height: calc(100cqh - 32px); }
+  .lesson-visual .anim .art-svg { max-height: calc(100cqh - 96px); }
+  .lesson-text {
+    grid-area: txt; display: flex; flex-direction: column; gap: 14px; min-height: 0;
+    overflow-y: auto; overscroll-behavior: contain; padding: 14px 20px 18px; padding-inline-start: 12px;
+  }
+  .lesson-text .materials-mini { order: 0; }
+  .lesson-grid .lesson-nav {
+    grid-area: nav; position: static; max-width: none; margin: 0; background: #fff;
+    border-top: 1.5px solid var(--line); padding: 10px 20px calc(env(safe-area-inset-bottom) + 10px); padding-inline-start: 12px;
+  }
+
+  /* شاشة الإنجاز */
+  .done-screen { flex-direction: row; gap: 48px; padding: 24px 48px; }
+  .done-head { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: 1; max-width: 420px; }
+  .done-actions { display: flex; flex-direction: column; gap: 14px; flex: 1; max-width: 460px; align-items: stretch; }
+  .done-screen .video-card { max-width: none; }
+
+  /* القاموس: المترجم بجانب القائمة */
+  .content.dict { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: start; gap: 18px; }
+  .content.dict .translator { position: sticky; top: 16px; }
+
+  /* تفاصيل الغرزة: الرسم بجانب الشرح */
+  .content.stitch-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; gap: 22px; }
+  .detail-visual { display: block; position: sticky; top: 16px; }
+  .detail-text { display: flex; flex-direction: column; gap: 16px; }
+
+  /* العداد: العداد الكبير بجانب الأزرار */
+  .content.counters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 16px; }
+  .content.counters > .chips { grid-column: 1 / -1; }
+  .content.counters.has-active > .big-counter { grid-column: 1; grid-row: 2 / span 3; align-self: stretch; justify-content: center; }
+  .content.counters .empty { align-self: center; }
+
+  /* المواد: عمودان */
+  .content.mats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+
+  /* التكبير */
+  .zoom { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  .zoom-inner { width: auto; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .zoom-inner .art-svg { width: auto; height: 100%; max-width: 100%; min-height: 0; flex: 1 1 auto; }
+  .zoom-inner .anim { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+  .zoom-inner .anim-cap { flex: none; }
+
+  .sheet { border-radius: 28px; margin-bottom: 16px; }
+}
+
+/* ───── هاتف أفقي (ارتفاع قصير) ───── */
+@media (orientation: landscape) and (max-height: 560px) {
+  :root { --fs: 18px; }
+  .screen { padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
+
+  /* شريط التبويب يصبح عموداً جانبياً على اليمين */
+  .app.with-tabs { padding-inline-start: calc(env(safe-area-inset-right) + 108px); padding-left: env(safe-area-inset-left); }
+  .tabbar {
+    top: calc(env(safe-area-inset-top) + 10px); bottom: calc(env(safe-area-inset-bottom) + 10px);
+    inset-inline-start: calc(env(safe-area-inset-right) + 10px); inset-inline-end: auto;
+    width: 88px; max-width: none; margin: 0; flex-direction: column; padding: 6px; border-radius: 26px; gap: 2px;
+  }
+  .tabbar button { min-height: 44px; font-size: .7em; justify-content: center; }
+  .tabbar .ti { width: 52px; height: 32px; }
+  .hero { border-radius: 0 0 24px 24px; padding-top: calc(env(safe-area-inset-top) + 12px); padding-bottom: 12px; }
+  .hero.small { padding-bottom: 12px; }
+  .hero h1 { font-size: 1.3em; }
+  .content { padding: 14px 18px; gap: 14px; }
+
+  /* الدرس */
+  .lesson-grid .lesson-top { padding-top: calc(env(safe-area-inset-top) + 6px); padding-bottom: 6px; gap: 10px; }
+  .lesson-grid .lesson-top .round-btn { width: 46px; height: 46px; }
+  .lesson-grid .lesson-title { display: flex; align-items: baseline; gap: 12px; min-width: 0; flex: 1; }
+  .lesson-grid .lesson-title h1 { font-size: 1.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lesson-grid .lesson-title span { white-space: nowrap; }
+  .lesson-grid .progress { height: 6px; }
+  .lesson-visual { padding: 10px 12px; padding-inline-end: 6px; padding-bottom: calc(env(safe-area-inset-bottom) + 10px); }
+  .lesson-visual .art-box .art-svg { max-height: calc(100cqh - 20px); }
+  .lesson-visual .anim .art-svg { max-height: calc(100cqh - 76px); }
+  .lesson-visual .anim-cap { padding: 6px 12px; font-size: .9em; line-height: 1.45; }
+  /* مفتاح المخطط في سطر واحد قابل للسحب حتى يبقى المخطط كاملاً ظاهراً */
+  .lesson-visual .legend { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; flex: none; padding-bottom: 2px; }
+  .lesson-visual .legend::-webkit-scrollbar { display: none; }
+  .lesson-visual .legend-item { flex: none; }
+  .lesson-visual .art-box.chart .art-svg { max-height: calc(100cqh - 20px - 48px); }
+  .lesson-text { padding: 10px 18px 14px; padding-inline-start: 10px; gap: 12px; }
+  .speak.big { min-height: 52px; }
+  .step-text { font-size: 1.08em; }
+  .lesson-grid .lesson-nav { padding-top: 8px; padding-bottom: calc(env(safe-area-inset-bottom) + 8px); }
+  .lesson-grid .lesson-nav .btn { min-height: 50px; }
+
+  /* إنجاز */
+  .done-badge { width: 92px; height: 92px; box-shadow: 0 0 0 10px var(--success-bg); margin-bottom: 4px; }
+  .done-badge svg { width: 44px; height: 44px; }
+  .done-screen { padding: 16px 32px; }
+  .done-screen .btn.big { min-height: 54px; }
+
+  /* العداد */
+  .content.counters.has-active > .big-counter {
+    grid-row: 2 / span 3; align-self: start; position: sticky; top: 14px;
+    display: grid; grid-template-columns: auto auto; grid-template-areas: 'lbl btns' 'num btns';
+    justify-content: space-around; align-items: center; column-gap: 18px; row-gap: 0; padding: 16px;
+  }
+  .big-counter > .muted { grid-area: lbl; }
+  .big-counter > .count-num { grid-area: num; font-size: 3.8em; }
+  .big-counter > .count-btns { grid-area: btns; margin: 0; gap: 16px; }
+  .round-btn.xxl { width: 104px; height: 104px; }
+
+  /* التكبير: الأزرار عمود جانبي */
+  .zoom { display: grid; grid-template-columns: 150px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .zoom-stage { grid-column: 2; grid-row: 1 / span 2; padding: 10px; }
+  .zoom-bar { grid-column: 1; grid-row: 1; flex-direction: column; padding: 12px; justify-content: center; }
+  .zoom-bar .btn { min-width: 110px; }
+  .zoom-hint { grid-column: 1; grid-row: 2; margin: 0 10px calc(env(safe-area-inset-bottom) + 14px); font-size: .78em; line-height: 1.5; }
+
+  .toast { bottom: calc(env(safe-area-inset-bottom) + 16px); max-width: 480px; }
+  .in-lesson .toast { bottom: auto; top: calc(env(safe-area-inset-top) + 66px); }
+  .with-tabs .toast { inset-inline-start: calc(env(safe-area-inset-right) + 118px); }
+  .sheet { padding-top: 18px; padding-bottom: calc(env(safe-area-inset-bottom) + 16px); }
+  .sheet p { margin-bottom: 12px; }
+}
+
+/* ───── تابلت أفقي: شريط سفلي مضغوط ───── */
+@media (orientation: landscape) and (min-height: 561px) and (min-width: 600px) {
+  .screen { padding-bottom: calc(env(safe-area-inset-bottom) + 112px); }
+  .tabbar { max-width: 520px; padding: 6px; }
+  .tabbar button { min-height: 56px; }
+  .toast { bottom: calc(env(safe-area-inset-bottom) + 96px); }
+  .lesson-visual .art-box { max-width: 100%; }
+}

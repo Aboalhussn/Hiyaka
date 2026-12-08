@@ -143,12 +143,16 @@ function LessonView({ lesson, startStep, done, onDone, onClose, onStep, toast, o
     return (
       <div className="screen lesson">
         <div className="done-screen">
-          <div className="done-badge"><Icon d={I.check} size={56} /></div>
-          <h2>أحسنتِ! 💜</h2>
-          <p>أنهيتِ درس «{lesson.title}»</p>
-          {lesson.video && <VideoCard v={lesson.video} />}
-          {lesson.counter && <button className="btn soft big" onClick={onCounter}>افتحي العداد لهذا المشروع</button>}
-          <button className="btn primary big" onClick={onClose}>العودة إلى المخطط</button>
+          <div className="done-head">
+            <div className="done-badge"><Icon d={I.check} size={56} /></div>
+            <h2>أحسنتِ! 💜</h2>
+            <p>أنهيتِ درس «{lesson.title}»</p>
+          </div>
+          <div className="done-actions">
+            {lesson.video && <VideoCard v={lesson.video} />}
+            {lesson.counter && <button className="btn soft big" onClick={onCounter}>افتحي العداد لهذا المشروع</button>}
+            <button className="btn primary big" onClick={onClose}>العودة إلى المخطط</button>
+          </div>
         </div>
       </div>
     )
@@ -157,7 +161,7 @@ function LessonView({ lesson, startStep, done, onDone, onClose, onStep, toast, o
   const visual = step.chart ? <ChartView k={step.chart} /> : step.anim ? <StitchAnim id={step.anim} key={step.anim + i} /> : <Art k={step.art ?? lesson.art} />
 
   return (
-    <div className="screen lesson">
+    <div className="screen lesson lesson-grid">
       <header className="lesson-top">
         <button className="round-btn" aria-label="رجوع" onClick={onClose}><Icon d={I.back} /></button>
         <div className="lesson-title">
@@ -171,17 +175,20 @@ function LessonView({ lesson, startStep, done, onDone, onClose, onStep, toast, o
       <div className="progress"><div style={{ width: `${((i + 1) / lesson.steps.length) * 100}%` }} /></div>
 
       <div className="lesson-body">
+        <div className="lesson-visual">
+          <div className={'art-box ' + (step.chart ? 'chart' : '')} role="button" aria-label="كبّري الصورة" onClick={() => setZoom(true)}>
+            {visual}
+          </div>
+          {step.chart && <ChartLegend k={step.chart} />}
+        </div>
+
+        <div className="lesson-text">
         {i === 0 && lesson.materials && (
           <div className="card materials-mini">
             <b>تحتاجين:</b>
             <ul>{lesson.materials.map((m) => <li key={m}>{m}</li>)}</ul>
           </div>
         )}
-        <div className={'art-box ' + (step.chart ? 'chart' : '')} role="button" aria-label="كبّري الصورة" onClick={() => setZoom(true)}>
-          {visual}
-        </div>
-        {step.chart && <ChartLegend k={step.chart} />}
-
         <SpeakBtn k={`${lesson.id}:${i}`} text={speechFor(step)} onNoVoice={noVoice} auto={autoVoice} big />
 
         <p className="step-text">{step.t}</p>
@@ -213,6 +220,7 @@ function LessonView({ lesson, startStep, done, onDone, onClose, onStep, toast, o
           <input type="checkbox" checked={autoVoice} onChange={(e) => setAutoVoice(e.target.checked)} />
           <span className="switch" /> قراءة الشرح تلقائياً في كل خطوة
         </label>
+        </div>
       </div>
 
       <footer className="lesson-nav">
@@ -266,7 +274,7 @@ function Plan({ done, last, open, bigText, setBigText }: {
         </div>
       </header>
 
-      <div className="content">
+      <div className="content plan">
         {(lastLesson || nextLesson) && (
           <button className="card continue" onClick={() => (lastLesson && !done.includes(lastLesson.id) ? open(lastLesson.id, last!.step) : nextLesson && open(nextLesson.id))}>
             <div className="mini-art"><Art k={(lastLesson && !done.includes(lastLesson.id) ? lastLesson : nextLesson!).art} /></div>
@@ -333,8 +341,11 @@ function Dict({ openLesson, toast }: { openLesson: (id: string) => void; toast: 
           <button className="round-btn" aria-label="رجوع" onClick={() => setSel(null)}><Icon d={I.back} /></button>
           <div className="lesson-title"><h1>{sel.name}</h1><span dir="ltr">{sel.us} · {sel.usFull}</span></div>
         </header>
-        <div className="content">
-          <div className="art-box">{sel.anim && ANIMS[sel.anim] ? <StitchAnim id={sel.anim} /> : <Art k={sel.id === 'mr' ? 'magicring' : sel.id} />}</div>
+        <div className="content stitch-detail">
+          <div className="detail-visual">
+            <div className="art-box">{sel.anim && ANIMS[sel.anim] ? <StitchAnim id={sel.anim} /> : <Art k={sel.id === 'mr' ? 'magicring' : sel.id} />}</div>
+          </div>
+          <div className="detail-text">
           <SpeakBtn k={`st:${sel.id}`} text={`${sel.name}. ${sel.what} ${sel.how.join('، ')}`} onNoVoice={() => toast('الصوت العربي غير مثبّت في الهاتف.')} big />
           <p className="step-text">{sel.what}</p>
           {sel.alt && <p className="muted">تُسمّى أيضاً: {sel.alt}</p>}
@@ -346,6 +357,7 @@ function Dict({ openLesson, toast }: { openLesson: (id: string) => void; toast: 
           <ol className="how">{sel.how.map((h) => <li key={h}>{h}</li>)}</ol>
           {sel.lesson && lessonById(sel.lesson)?.video && <VideoCard v={lessonById(sel.lesson)!.video!} />}
           {sel.lesson && <button className="btn primary big" onClick={() => openLesson(sel.lesson!)}>افتحي الدرس كاملاً</button>}
+          </div>
         </div>
       </div>
     )
@@ -353,7 +365,7 @@ function Dict({ openLesson, toast }: { openLesson: (id: string) => void; toast: 
   return (
     <div className="screen">
       <header className="hero small"><h1>القاموس</h1><p>كل غرزة: اسمها ورمزها واختصارها</p></header>
-      <div className="content">
+      <div className="content dict">
         <div className="card translator">
           <b>ترجمة سطر من الباترون</b>
           <span className="muted">اكتبي أو الصقي سطراً من أي باترون إنجليزي</span>
@@ -389,7 +401,7 @@ function Counters({ counters, setCounters, activeId, setActiveId, ask }: {
   return (
     <div className="screen">
       <header className="hero small"><h1>العداد</h1><p>اضغطي بعد كل صف حتى لا تضيعي</p></header>
-      <div className="content">
+      <div className={'content counters ' + (active ? 'has-active' : '')}>
         {counters.length > 0 && (
           <div className="chips">
             {counters.map((c) => (
@@ -443,7 +455,7 @@ function Materials({ have, setHave, open }: { have: Record<string, number[]>; se
   return (
     <div className="screen">
       <header className="hero small"><h1>المواد</h1><p>ضعي علامة على ما لديكِ قبل أن تبدئي</p></header>
-      <div className="content">
+      <div className="content mats">
         {projects.map((p) => {
           const h = have[p.id] ?? []
           const all = h.length === p.materials!.length
@@ -518,7 +530,7 @@ export default function App() {
   }
 
   return (
-    <div className="app">
+    <div className={'app ' + (L ? 'in-lesson' : 'with-tabs')}>
       {L ? (
         <LessonView
           key={L.id}
